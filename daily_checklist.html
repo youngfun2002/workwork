@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日最低剂量</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:700px; margin:0 auto; }
+  h1 { font-size:1.6em; color:#fff; margin-bottom:4px; }
+  .subtitle { color:var(--sub); margin-bottom:24px; font-size:0.9em; }
+  .date-header { font-size:1.1em; color:var(--accent); margin-bottom:16px; font-weight:600; }
+  .section { background:var(--card); border-radius:12px; padding:20px; margin-bottom:16px; border:1px solid var(--border); }
+  .section h2 { font-size:1em; margin-bottom:12px; color:var(--accent); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; font-size:0.95em; }
+  .task .desc { font-size:0.82em; color:var(--sub); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .streak-box { background:var(--card); border-radius:12px; padding:16px; margin-bottom:20px; border:1px solid var(--accent); text-align:center; }
+  .streak-num { font-size:2.5em; font-weight:700; color:var(--accent); }
+  .streak-label { font-size:0.85em; color:var(--sub); }
+  .progress { margin-top:12px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .3s; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:10px 14px; border-radius:0 8px 8px 0; margin-top:12px; font-size:0.85em; color:var(--warn); }
+  .week-summary { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:12px; }
+  .day-dot { aspect-ratio:1; border-radius:4px; }
+  .day-dot.done { background:var(--done); }
+  .day-dot.miss { background:var(--border); }
+  @media (max-width:500px) { body { padding:12px; } .section { padding:14px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 每日最低剂量</h1>
+<p class="subtitle">无论多忙，每天至少完成 3 项核心任务。连续打卡保持手感。</p>
+
+<div class="streak-box">
+  <div class="streak-num" id="streak-num">0</div>
+  <div class="streak-label">连续打卡天数</div>
+  <div class="week-summary" id="week-dots"></div>
+</div>
+
+<div class="section" id="sec-core">
+  <h2>🔥 核心三项（每天必做）</h2>
+  <div class="note">这三项是底线。如果当天有其他安排（上课/实验/论文），至少保证这三项完成。</div>
+  <div class="task" data-id="core-lc"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">LeetCode 1 题</span><div class="desc">计时完成，不会的看题解后独立重写一遍</div></div></div>
+  <div class="task" data-id="core-ml"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">ML 知识点复习 1 个</span><div class="desc">从 ml_interview_qa.py 题库中选 1 题，口语回答</div></div></div>
+  <div class="task" data-id="core-sqlcpp"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">SQL 或 C++ 二选一</span><div class="desc">前期 SQL 为主（6月前），后期 C++ 为主（7月起）</div></div></div>
+</div>
+
+<div class="section" id="sec-extra">
+  <h2>📎 加分项（选做）</h2>
+  <div class="task" data-id="extra-industry"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">浏览 AI 行业资讯 ≥10 分钟</span><div class="desc">机器之心 / 量子位 / Papers with Code</div></div></div>
+  <div class="task" data-id="extra-git"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">Git commit 一次</span><div class="desc">当天写的代码/笔记及时提交</div></div></div>
+  <div class="task" data-id="extra-paper"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">论文推进 ≥30 分钟</span><div class="desc">阅读文献 / 写论文 / 做实验</div></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p style="text-align:right;font-size:0.85em;color:var(--sub);margin-top:6px;" id="progress-text">0/6 已完成</p>
+
+<script>
+const STREAK_KEY = 'daily-streak';
+const CHECK_KEY = 'daily-check';
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function saveDay() {
+  const checks = {};
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    checks[el.dataset.id] = cb.checked;
+    if (cb.checked) el.classList.add('completed'); else el.classList.remove('completed');
+  });
+
+  const data = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+  data[today()] = checks;
+  localStorage.setItem(CHECK_KEY, JSON.stringify(data));
+
+  updateStreak(data);
+  updateProgress(checks);
+}
+
+function updateStreak(data) {
+  let streak = 0;
+  const d = new Date();
+  // 只算连续回溯到最近一次中断
+  while (true) {
+    const ds = d.toISOString().split('T')[0];
+    const day = data[ds];
+    if (!day) break;
+    const vals = Object.values(day);
+    const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
+    if (core.every(v => v)) streak++;
+    else break;
+    d.setDate(d.getDate() - 1);
+  }
+  document.getElementById('streak-num').textContent = streak;
+  renderWeekDots(data);
+}
+
+function renderWeekDots(data) {
+  const dots = document.getElementById('week-dots');
+  let html = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const day = data[ds];
+    let cls = 'miss';
+    if (day) {
+      const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
+      cls = core.every(v => v) ? 'done' : 'miss';
+    }
+    html += `<div class="day-dot ${cls}" title="${ds}"></div>`;
+  }
+  dots.innerHTML = html;
+}
+
+function updateProgress(checks) {
+  const vals = Object.values(checks);
+  const done = vals.filter(v => v).length;
+  const total = vals.length;
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  document.getElementById('progress-bar').style.width = pct+'%';
+  document.getElementById('progress-text').textContent = done+'/'+total+' 已完成（'+pct+'%）';
+}
+
+(function init() {
+  const data = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+  const todayChecks = data[today()] || {};
+
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (todayChecks[el.dataset.id]) { cb.checked = true; el.classList.add('completed'); }
+  });
+
+  const checks = {};
+  document.querySelectorAll('.task').forEach(el => {
+    checks[el.dataset.id] = el.querySelector('input[type="checkbox"]').checked;
+  });
+
+  updateStreak(data);
+  updateProgress(checks);
+})();
+</script>
+</body>
+</html>

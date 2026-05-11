@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年9-10月 — 秋招实战期</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#fb923c; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
+  h1 { font-size:2em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:32px; font-size:0.95em; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.2em; margin-bottom:16px; color:var(--accent); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; }
+  .task .desc { font-size:0.9em; color:var(--sub); margin-top:2px; }
+  .task .deadline { font-size:0.78em; color:var(--deadline); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .progress { margin-top:16px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; }
+  .progress-text { font-size:0.85em; color:var(--sub); margin-top:6px; text-align:right; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:0.9em; color:var(--warn); }
+  .week-label { font-size:0.85em; color:var(--accent); font-weight:600; margin:12px 0 6px; letter-spacing:0.05em; }
+  .stat-box { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--bg); border-radius:8px; padding:16px; text-align:center; border:1px solid var(--border); }
+  .stat .num { font-size:2em; font-weight:700; color:var(--accent); }
+  .stat .label { font-size:0.8em; color:var(--sub); margin-top:4px; }
+  @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 2026年9-10月 — 秋招实战 🔥</h1>
+<p class="subtitle">阶段目标：投递 ≥30 家 · 面试 ≥15 场 · 至少 3 个二面 · 争取 1+ offer</p>
+
+<div class="section">
+  <h2>📊 秋招数据看板</h2>
+  <div class="note">⚠️ 关键指标：投递量是面试量的基础。假设投30家→约10家给面试→约3家进二面→1+offer。这是正常漏斗</div>
+  <div class="stat-box">
+    <div class="stat"><div class="num" id="count-apply">0</div><div class="label">已投递</div></div>
+    <div class="stat"><div class="num" id="count-exam">0</div><div class="label">笔试</div></div>
+    <div class="stat"><div class="num" id="count-intv1">0</div><div class="label">一面</div></div>
+    <div class="stat"><div class="num" id="count-intv2">0</div><div class="label">二面+</div></div>
+    <div class="stat"><div class="num" id="count-offer">0</div><div class="label">Offer</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🎯 一、投递节奏</h2>
+  <div class="task" data-id="apply-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每周投递 ≥8 家，9月底累计 ≥25 家</span><div class="desc">海投策略：大厂+中厂+AI创业公司+国企全面覆盖。不要挑，拿到offer再挑</div></div></div>
+  <div class="task" data-id="apply-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">优先投递有内推渠道的公司（通过率+50%）</span><div class="desc">牛客网找内推码、师兄师姐转投、LinkedIn联系校友</div></div></div>
+  <div class="task" data-id="apply-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">维护"投递跟踪表"：每家公司状态标记（已投/笔试/一面/二面/offer/挂）</span></div></div>
+</div>
+
+<div class="section">
+  <h2>📝 二、笔试</h2>
+  <div class="task" data-id="exam-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每次笔试前复习该公司往年笔试题</span><div class="desc">牛客网/一亩三分地搜面经</div></div></div>
+  <div class="task" data-id="exam-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">笔试后立即记录题型，补充到"笔试经验库"</span><div class="desc">这会在后续笔试中反复用到</div></div></div>
+</div>
+
+<div class="section">
+  <h2>🎤 三、面试与复盘（核心）</h2>
+  <div class="note">⚠️ 每次面试后必须24小时内完成复盘。复盘质量决定你下一次面试的通过率</div>
+  <div class="task" data-id="intv-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每次面试后记录完整的"面试复盘卡"</span><div class="desc">包含：面试官问了什么？我哪里答得好？哪里答得差？下一次怎么改进？被问到的算法题是什么？</div></div></div>
+  <div class="task" data-id="intv-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每周汇总一次"本周面试高频题"TOP 5</span><div class="desc">统计哪些知识点被反复问，说明这是行业热点</div></div></div>
+  <div class="task" data-id="intv-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">10月中旬评估结果：如果 offer 为 0，调整策略</span><div class="desc">可能需调整：降低目标公司档次/放宽城市范围/考虑转数据分析方向</div><div class="deadline">⏰ 截止：10月15日</div></div></div>
+</div>
+
+<div class="section">
+  <h2>💻 四、保持刷题手感</h2>
+  <div class="task" data-id="lc-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每天至少 1 题，优先刷近期面经中出现的新题</span><div class="desc">不再追求数量，追求质量：每道题能讲、能写、能分析复杂度</div></div></div>
+  <div class="task" data-id="lc-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">重做错题本中标记 ≥3 次的顽固错题</span></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p class="progress-text" id="progress-text">已加载进度…</p>
+
+<script>
+const LS_KEY='plan-2026-09-10';function saveAndUpdate(){const c={};document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');c[e.dataset.id]=b.checked;b.checked?e.classList.add('completed'):e.classList.remove('completed')});localStorage.setItem(LS_KEY,JSON.stringify(c));updateProgress(c)}function updateProgress(c){const v=Object.values(c),d=v.filter(x=>x).length,t=v.length,p=t>0?Math.round(d/t*100):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent=d+'/'+t+' 已完成（'+p+'%）'}(function(){const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');if(s[e.dataset.id]){b.checked=true;e.classList.add('completed')}});const c={};document.querySelectorAll('.task').forEach(e=>{c[e.dataset.id]=e.querySelector('input[type="checkbox"]').checked});updateProgress(c)})();
+</script>
+</body>
+</html>

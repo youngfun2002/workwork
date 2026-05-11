@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年8月 — 秋招冲刺月</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#f472b6; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
+  h1 { font-size:2em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:32px; font-size:0.95em; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.2em; margin-bottom:16px; color:var(--accent); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; }
+  .task .desc { font-size:0.9em; color:var(--sub); margin-top:2px; }
+  .task .deadline { font-size:0.78em; color:var(--deadline); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .progress { margin-top:16px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; }
+  .progress-text { font-size:0.85em; color:var(--sub); margin-top:6px; text-align:right; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:0.9em; color:var(--warn); }
+  .week-label { font-size:0.85em; color:var(--accent); font-weight:600; margin:12px 0 6px; letter-spacing:0.05em; }
+  @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 2026年8月 — 秋招冲刺月 ⚡</h1>
+<p class="subtitle">阶段目标：LeetCode 100 题达成 · 模拟面试 ≥1 次 · 内推联系完成 · 网申全面启动</p>
+
+<div class="section">
+  <h2>⚔️ 一、模拟面试（本月核心）</h2>
+  <div class="note">⚠️ 这个月必须至少完成 1 次完整模拟面试。面试能力不是"准备"出来的，是"练"出来的</div>
+  <div class="task" data-id="mock-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">找同学互相模拟面试 1 次（≥1h）</span><div class="desc">流程：自我介绍(2min) → 简历提问(15min) → 手撕代码(20min) → ML知识问答(15min) → 反问(5min)。录下来复盘</div><div class="deadline">⏰ 截止：8月15日</div></div></div>
+  <div class="task" data-id="mock-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">找师兄模拟面试 1 次（重点问简历）</span><div class="desc">师兄比你更懂面试官的视角，让他追问你的论文和项目</div><div class="deadline">⏰ 截止：8月25日</div></div></div>
+  <div class="task" data-id="mock-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">整理模拟面试反馈，列出 5 个待改进点</span><div class="desc">常见问题：语速太快/回答没有结构/技术深度不够/项目描述不清</div></div></div>
+</div>
+
+<div class="section">
+  <h2>💻 二、LeetCode（新增 30 题，累计 100 题）</h2>
+  <div class="note">⚠️ 本月开始：每道题不仅写代码，还要用口语讲清楚思路（模拟面试场景）</div>
+  <div class="week-label">▸ 第1周 — 高频难题突破</div>
+  <div class="task" data-id="lc-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 4 — 寻找两个正序数组的中位数</span></div></div>
+  <div class="task" data-id="lc-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 10 — 正则表达式匹配</span></div></div>
+  <div class="task" data-id="lc-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 32 — 最长有效括号</span></div></div>
+  <div class="task" data-id="lc-4"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 72 — 编辑距离</span></div></div>
+  <div class="task" data-id="lc-5"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 84 — 柱状图中最大的矩形</span></div></div>
+  <div class="task" data-id="lc-6"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 85 — 最大矩形</span></div></div>
+  <div class="task" data-id="lc-7"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 128 — 重做（用并查集再做一遍）</span></div></div>
+
+  <div class="week-label">▸ 第2周 — 设计题 + 字符串（8 题）</div>
+  <div class="task" data-id="lc-8"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 460 — LFU 缓存</span></div></div>
+  <div class="task" data-id="lc-9"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 208 — 实现 Trie（前缀树）</span></div></div>
+  <div class="task" data-id="lc-10"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 239 — 滑动窗口最大值（单调队列）</span></div></div>
+  <div class="task" data-id="lc-11"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 297 — 二叉树的序列化与反序列化</span></div></div>
+  <div class="task" data-id="lc-12"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 438 — 找到字符串中所有字母异位词</span></div></div>
+  <div class="task" data-id="lc-13"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 560 — 重做 + 变体练习</span></div></div>
+  <div class="task" data-id="lc-14"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">剑指 Offer 精选 5 题</span></div></div>
+
+  <div class="week-label">▸ 第3-4周 — 企业真题 + 综合复习（15 题）</div>
+  <div class="task" data-id="lc-15"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">牛客网搜"字节跳动"算法真题，做 5 题</span></div></div>
+  <div class="task" data-id="lc-16"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">牛客网搜"腾讯"算法真题，做 5 题</span></div></div>
+  <div class="task" data-id="lc-17"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">牛客网搜"百度"算法真题，做 5 题</span></div></div>
+  <div class="task" data-id="lc-18"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">按模块随机自测 10 题，正确率目标 ≥80%</span><div class="deadline">⏰ 截止：8月31日</div></div></div>
+</div>
+
+<div class="section">
+  <h2>🧠 三、ML 面试冲刺</h2>
+  <div class="task" data-id="ml-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">整理"特征工程/数据降维"专题的深度回答（30 分钟版本）</span><div class="desc">从 Filter → Wrapper → Embedded → 深度学习降维，形成完整的知识链条。面试官如果问你研究方向，你要能讲半小时不冷场</div><div class="deadline">⏰ 截止：8月20日</div></div></div>
+  <div class="task" data-id="ml-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">整理项目经历的 STAR 深度回答</span><div class="desc">你独立搭建训练框架——这个项目面试官可以追问 10 个问题。把所有可能的追问都准备答案</div></div></div>
+  <div class="task" data-id="ml-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每周随机自测 10 道 ML 题，用口语回答并录音</span><div class="desc">回听自己的录音，找出表达不清晰的地方</div></div></div>
+</div>
+
+<div class="section">
+  <h2>🏢 四、网申启动</h2>
+  <div class="task" data-id="apply-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">完成至少 10 家公司的网申/内推投递</span><div class="desc">包括大厂提前批 + 正式批。每天早晚各检查一次招聘进度</div></div></div>
+  <div class="task" data-id="apply-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每次笔试后记录题型，整理到"笔试经验库"</span></div></div>
+  <div class="task" data-id="apply-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">准备 5 个反问面试官的问题</span><div class="desc">如："团队目前的技术栈是什么？""新人入职后的培养机制？""这个岗位日常的工作节奏？"</div></div></div>
+</div>
+
+<div class="section">
+  <h2>📄 五、论文</h2>
+  <div class="task" data-id="paper-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">跟进已投会议的结果/审稿意见</span></div></div>
+  <div class="task" data-id="paper-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">推进在写论文，确保 8 月底前有实质性进展</span><div class="desc">论文是秋招的硬通货，不要因为刷题而中断论文工作</div></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p class="progress-text" id="progress-text">已加载进度…</p>
+
+<script>
+const LS_KEY='plan-2026-08';function saveAndUpdate(){const c={};document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');c[e.dataset.id]=b.checked;b.checked?e.classList.add('completed'):e.classList.remove('completed')});localStorage.setItem(LS_KEY,JSON.stringify(c));updateProgress(c)}function updateProgress(c){const v=Object.values(c),d=v.filter(x=>x).length,t=v.length,p=t>0?Math.round(d/t*100):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent=d+'/'+t+' 已完成（'+p+'%）'}(function(){const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');if(s[e.dataset.id]){b.checked=true;e.classList.add('completed')}});const c={};document.querySelectorAll('.task').forEach(e=>{c[e.dataset.id]=e.querySelector('input[type="checkbox"]').checked});updateProgress(c)})();
+</script>
+</body>
+</html>

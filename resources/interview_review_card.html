@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面试复盘卡</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#fb923c; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:800px; margin:0 auto; }
+  h1 { font-size:1.8em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:24px; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.1em; margin-bottom:16px; color:var(--accent); }
+  label { display:block; font-size:0.9em; margin-bottom:4px; color:var(--sub); }
+  input, textarea, select { width:100%; padding:10px; margin-bottom:14px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.95em; font-family:inherit; }
+  textarea { min-height:80px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tag-group { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .tag { padding:4px 12px; border-radius:20px; font-size:0.8em; cursor:pointer; border:1px solid var(--border); background:var(--bg); color:var(--sub); user-select:none; }
+  .tag.selected { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
+  button { padding:10px 24px; border-radius:8px; border:none; cursor:pointer; font-size:1em; font-weight:600; margin-right:8px; }
+  .btn-save { background:var(--accent); color:#000; }
+  .btn-clear { background:var(--border); color:var(--text); }
+  .history-item { background:var(--bg); border-radius:8px; padding:16px; margin-bottom:12px; border:1px solid var(--border); }
+  .history-item .company { font-weight:600; color:var(--accent); }
+  .history-item .stage { font-size:0.8em; color:var(--sub); }
+  .history-item .verdict { margin-top:4px; font-size:0.85em; }
+  .history-item .verdict.pass { color:var(--done); }
+  .history-item .verdict.fail { color:var(--deadline); }
+  .stat-box { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--bg); border-radius:8px; padding:16px; text-align:center; border:1px solid var(--border); }
+  .stat .num { font-size:1.8em; font-weight:700; color:var(--accent); }
+  .stat .label { font-size:0.8em; color:var(--sub); margin-top:4px; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-bottom:16px; font-size:0.9em; color:var(--warn); }
+  @media (max-width:600px) { body { padding:12px; } .row { grid-template-columns:1fr; } .stat-box { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<h1>📋 面试复盘卡</h1>
+<p class="subtitle">每次面试后24小时内填写。复盘质量决定下一次通过率。</p>
+
+<div class="stat-box">
+  <div class="stat"><div class="num" id="stat-total">0</div><div class="label">总面试数</div></div>
+  <div class="stat"><div class="num" id="stat-pass">0</div><div class="label">通过</div></div>
+  <div class="stat"><div class="num" id="stat-fail">0</div><div class="label">未通过</div></div>
+</div>
+
+<div class="section">
+  <h2>➕ 新建复盘记录</h2>
+
+  <div class="row">
+    <div><label>公司</label><input type="text" id="company" placeholder="如：字节跳动"></div>
+    <div><label>岗位</label><input type="text" id="position" placeholder="如：机器学习算法工程师"></div>
+  </div>
+
+  <div class="row">
+    <div><label>面试日期</label><input type="date" id="date"></div>
+    <div><label>面试轮次</label><select id="round"><option>一面</option><option>二面</option><option>三面</option><option>HR面</option><option>终面</option></select></div>
+  </div>
+
+  <label>结果</label>
+  <select id="result">
+    <option value="pass">✅ 通过 — 进入下一轮</option>
+    <option value="fail">❌ 未通过</option>
+    <option value="pending">⏳ 等待结果</option>
+  </select>
+
+  <label>被问到的算法题</label>
+  <textarea id="algo" placeholder="列出所有被问到的题目，包括题号和变体"></textarea>
+
+  <label>被问到的 ML/项目问题</label>
+  <textarea id="ml_questions" placeholder="面试官问了哪些技术问题？研究方向怎么问的？"></textarea>
+
+  <label>哪里答得好？（保持）</label>
+  <textarea id="good"></textarea>
+
+  <label>哪里答得差？（改进）</label>
+  <textarea id="bad"></textarea>
+
+  <label>面试官追问了什么？（深挖方向）</label>
+  <textarea id="followup" placeholder="这是最有价值的信息——面试官追问的方向暗示了他们的关注点"></textarea>
+
+  <label>下次面试前要补什么？</label>
+  <textarea id="todo_next"></textarea>
+
+  <label>整体感受（1-5分）</label>
+  <select id="feeling">
+    <option>5 — 很顺畅，基本都答上来了</option>
+    <option>4 — 还不错，少数卡壳</option>
+    <option>3 — 一般，有明确的改进空间</option>
+    <option>2 — 较差，多个问题没答好</option>
+    <option>1 — 很差，需要大量准备</option>
+  </select>
+
+  <button class="btn-save" onclick="saveCard()">💾 保存复盘记录</button>
+  <button class="btn-clear" onclick="clearForm()">🗑️ 清空表单</button>
+</div>
+
+<div class="section">
+  <h2>📚 历史复盘记录</h2>
+  <div class="note">⚠️ 面试后24小时内必须填写。每周回顾一次「答得差」栏，找重复出现的弱点。</div>
+  <div id="history"></div>
+</div>
+
+<script>
+const LS_KEY = 'interview-review-cards';
+
+function saveCard() {
+  const card = {
+    id: Date.now(),
+    company: document.getElementById('company').value.trim(),
+    position: document.getElementById('position').value.trim(),
+    date: document.getElementById('date').value,
+    round: document.getElementById('round').value,
+    result: document.getElementById('result').value,
+    algo: document.getElementById('algo').value.trim(),
+    ml_questions: document.getElementById('ml_questions').value.trim(),
+    good: document.getElementById('good').value.trim(),
+    bad: document.getElementById('bad').value.trim(),
+    followup: document.getElementById('followup').value.trim(),
+    todo_next: document.getElementById('todo_next').value.trim(),
+    feeling: document.getElementById('feeling').value
+  };
+  if (!card.company || !card.date) { alert('至少填写公司名和面试日期'); return; }
+
+  const cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  cards.unshift(card);
+  localStorage.setItem(LS_KEY, JSON.stringify(cards));
+  renderHistory();
+  clearForm();
+}
+
+function clearForm() {
+  ['company','position','date','algo','ml_questions','good','bad','followup','todo_next'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result').value = 'pass';
+  document.getElementById('feeling').value = '5 — 很顺畅，基本都答上来了';
+}
+
+function renderHistory() {
+  const cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  cards.sort((a,b) => b.date.localeCompare(a.date));
+
+  let pass = 0, fail = 0;
+  cards.forEach(c => { if (c.result === 'pass') pass++; if (c.result === 'fail') fail++; });
+  document.getElementById('stat-total').textContent = cards.length;
+  document.getElementById('stat-pass').textContent = pass;
+  document.getElementById('stat-fail').textContent = fail;
+
+  let html = '';
+  cards.forEach((c, i) => {
+    const resultClass = c.result === 'pass' ? 'pass' : (c.result === 'fail' ? 'fail' : '');
+    const resultLabel = {pass:'✅ 通过', fail:'❌ 未通过', pending:'⏳ 等待'}[c.result];
+    html += `<div class="history-item">
+      <div class="company">${c.company} — ${c.position}</div>
+      <div class="stage">${c.date} · ${c.round} · <span class="verdict ${resultClass}">${resultLabel}</span> · ${c.feeling[0]}分</div>
+      ${c.algo ? `<div style="font-size:0.85em;margin-top:6px;"><b>算法题：</b>${c.algo}</div>` : ''}
+      ${c.ml_questions ? `<div style="font-size:0.85em;margin-top:4px;"><b>ML/项目：</b>${c.ml_questions}</div>` : ''}
+      ${c.bad ? `<div style="font-size:0.85em;margin-top:4px;"><b>⚠️ 待改进：</b>${c.bad}</div>` : ''}
+      ${c.todo_next ? `<div style="font-size:0.85em;margin-top:4px;"><b>📌 下次补：</b>${c.todo_next}</div>` : ''}
+      <button style="margin-top:8px;padding:2px 10px;font-size:0.75em;background:var(--deadline);color:#fff;border:none;border-radius:4px;cursor:pointer;" onclick="deleteCard(${c.id})">删除</button>
+    </div>`;
+  });
+  document.getElementById('history').innerHTML = html || '<p style="color:var(--sub);">暂无记录，面试后及时填写。</p>';
+}
+
+function deleteCard(id) {
+  let cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  cards = cards.filter(c => c.id !== id);
+  localStorage.setItem(LS_KEY, JSON.stringify(cards));
+  renderHistory();
+}
+
+document.getElementById('date').value = new Date().toISOString().split('T')[0];
+renderHistory();
+</script>
+</body>
+</html>

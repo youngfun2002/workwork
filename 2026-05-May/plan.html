@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年5月 — 求职备战启动月</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
+  h1 { font-size:2em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:32px; font-size:0.95em; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.2em; margin-bottom:16px; color:var(--accent); display:flex; align-items:center; gap:8px; }
+  .section h2 .icon { font-size:1.3em; }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; }
+  .task .desc { font-size:0.9em; color:var(--sub); margin-top:2px; }
+  .task .deadline { font-size:0.78em; color:var(--deadline); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .progress { margin-top:16px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; }
+  .progress-text { font-size:0.85em; color:var(--sub); margin-top:6px; text-align:right; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:0.9em; color:var(--warn); }
+  .week-label { font-size:0.85em; color:var(--accent); font-weight:600; margin:12px 0 6px; letter-spacing:0.05em; }
+  @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 2026年5月 — 求职备战启动月</h1>
+<p class="subtitle">阶段目标：简历初稿完成 · LeetCode 起步 · 目标公司清单锁定</p>
+
+<div class="section" id="sec-resume">
+  <h2><span class="icon">📝</span>一、简历打造</h2>
+
+  <div class="week-label">▸ 第1周（5.11-5.17）</div>
+
+  <div class="task" data-id="resume-1">
+    <input type="checkbox" onchange="saveAndUpdate()">
+    <div class="content">
+      <span class="task-label">搜集 3 份目标岗位 JD，提取共通的技能关键词</span>
+      <div class="desc">在 Boss 直聘/牛客网搜索"机器学习算法工程师 深圳 应届"，记录至少 10 条 JD 中的高频要求</div>
+      <div class="deadline">⏰ 截止：5月14日（周三）</div>
+    </div>
+  </div>
+
+  <div class="task" data-id="resume-2">
+    <input type="checkbox" onchange="saveAndUpdate()">
+    <div class="content">
+      <span class="task-label">用 Markdown 写出简历初稿（v1）</span>
+      <div class="desc">包含：教育背景、研究方向与论文、项目经历（训练框架搭建）、技能清单。用 STAR 法则描述项目</div>
+      <div class="deadline">⏰ 截止：5月17日（周日）</div>
+    </div>
+  </div>
+
+  <div class="week-label">▸ 第2周（5.18-5.24）</div>
+
+  <div class="task" data-id="resume-3">
+    <input type="checkbox" onchange="saveAndUpdate()">
+    <div class="content">
+      <span class="task-label">找师兄/同学 review 简历，收集反馈意见</span>
+      <div class="desc">至少找 1 位已工作的同行看一遍，记录修改建议</div>
+      <div class="deadline">⏰ 截止：5月21日（周三）</div>
+    </div>
+  </div>
+
+  <div class="task" data-id="resume-4">
+    <input type="checkbox" onchange="saveAndUpdate()">
+    <div class="content">
+      <span class="task-label">根据反馈修改出简历 v2</span>
+      <div class="desc">重点优化项目描述，量化成果（如"模型准确率提升X%""训练效率提升Y%"）</div>
+      <div class="deadline">⏰ 截止：5月24日（周日）</div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-company">
+  <h2><span class="icon">🏢</span>二、目标公司调研</h2>
+
+  <div class="task" data-id="company-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">浏览至少 10 个深圳 ML 算法岗 JD，整理高频技能词云</span><div class="desc">记录每家公司的岗位名称、核心要求、加分项。写在 resources/ 或笔记本上</div><div class="deadline">⏰ 截止：5月17日（周日）</div></div></div>
+
+  <div class="task" data-id="company-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">与做 AI 的师兄约一次 30 分钟的职业聊天</span><div class="desc">了解他的求职经历、公司内部情况、面试建议</div><div class="deadline">⏰ 截止：5月24日（周日）</div></div></div>
+
+  <div class="task" data-id="company-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">整理目标公司 Excel 表（15+ 家）</span><div class="desc">包含：公司名、岗位、JD链接、招聘公众号、内推联系人、网申开始时间</div><div class="deadline">⏰ 截止：5月31日（周日）</div></div></div>
+</div>
+<div class="section" id="sec-leetcode">
+  <h2><span class="icon">💻</span>三、LeetCode 刷题（本月目标：20 题）</h2>
+
+  <div class="note">⚠️ 请在工作目录下执行 resources/leetcode_practice.py 获取本周练习模板</div>
+
+  <div class="week-label">▸ 第1周 — 数组与哈希（5 题）</div>
+  <div class="task" data-id="lc-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 1 — 两数之和（Two Sum）</span><div class="desc">哈希表，O(n)。熟练掌握 dict 的 key 查找</div></div></div>
+  <div class="task" data-id="lc-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 15 — 三数之和（3Sum）</span><div class="desc">排序+双指针，注意去重逻辑</div></div></div>
+  <div class="task" data-id="lc-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 3 — 无重复字符的最长子串</span><div class="desc">滑动窗口，理解窗口收缩条件</div></div></div>
+  <div class="task" data-id="lc-4"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 49 — 字母异位词分组</span><div class="desc">哈希表 + 排序键，理解"如何构造 key"</div></div></div>
+  <div class="task" data-id="lc-5"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 128 — 最长连续序列</span><div class="desc">哈希集 + 贪心，O(n) 思路</div></div></div>
+
+  <div class="week-label">▸ 第2周 — 链表与树（5 题）</div>
+  <div class="task" data-id="lc-6"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 206 — 反转链表</span><div class="desc">迭代+递归两种写法都要会</div></div></div>
+  <div class="task" data-id="lc-7"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 21 — 合并两个有序链表</span><div class="desc">归并思想，链表操作基础</div></div></div>
+  <div class="task" data-id="lc-8"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 102 — 二叉树的层序遍历</span><div class="desc">队列 BFS，理解层与队列的关系</div></div></div>
+  <div class="task" data-id="lc-9"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 104 — 二叉树的最大深度</span><div class="desc">递归 DFS，一行代码搞定但要讲清楚</div></div></div>
+  <div class="task" data-id="lc-10"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 141 — 环形链表</span><div class="desc">快慢指针，理解 Floyd 判圈法</div></div></div>
+
+  <div class="week-label">▸ 第3周 — 动态规划入门（5 题）</div>
+  <div class="task" data-id="lc-11"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 70 — 爬楼梯</span><div class="desc">DP 入门，理解状态转移</div></div></div>
+  <div class="task" data-id="lc-12"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 53 — 最大子数组和</span><div class="desc">Kadane 算法，理解"以 i 结尾"的子问题</div></div></div>
+  <div class="task" data-id="lc-13"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 121 — 买卖股票的最佳时机</span><div class="desc">一次遍历维护最小值</div></div></div>
+  <div class="task" data-id="lc-14"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 198 — 打家劫舍</span><div class="desc">经典 DP 状态设计，理解"偷/不偷"</div></div></div>
+  <div class="task" data-id="lc-15"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 322 — 零钱兑换</span><div class="desc">完全背包，理解 DP 初始化</div></div></div>
+
+  <div class="week-label">▸ 第4周 — 复习 + 回溯（5 题）</div>
+  <div class="task" data-id="lc-16"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 46 — 全排列</span><div class="desc">回溯模板，理解 visited 数组</div></div></div>
+  <div class="task" data-id="lc-17"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 78 — 子集</span><div class="desc">回溯/位运算/迭代，三种写法</div></div></div>
+  <div class="task" data-id="lc-18"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 200 — 岛屿数量</span><div class="desc">DFS 网格搜索，理解"淹没法"</div></div></div>
+  <div class="task" data-id="lc-19"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">LC 215 — 数组中的第 K 个最大元素</span><div class="desc">快排 partition / 堆，两种方法对比</div></div></div>
+  <div class="task" data-id="lc-20"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">本周回顾 — 重做本周错题 + 随机抽 3 道已刷题自测</span><div class="desc">确保能独立写出，不只是"有印象"</div><div class="deadline">⏰ 截止：5月31日（周日）</div></div></div>
+</div>
+<div class="section" id="sec-sql">
+  <h2><span class="icon">🗄️</span>四、SQL 入门（第3-4周）</h2>
+
+  <div class="week-label">▸ 第3周（5.25-5.31）</div>
+  <div class="task" data-id="sql-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">学习 SELECT、WHERE、GROUP BY、HAVING、ORDER BY</span><div class="desc">安装 SQLite 或使用 LeetCode SQL 在线环境练习</div></div></div>
+  <div class="task" data-id="sql-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">完成 LeetCode SQL 5 道简单题</span><div class="desc">LC 1757, 584, 595, 1148, 1683</div></div></div>
+
+  <div class="week-label">▸ 继续推进（衔接6月）</div>
+  <div class="task" data-id="sql-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">学习 JOIN（INNER/LEFT/RIGHT）、子查询、窗口函数基础</span><div class="desc">窗口函数（ROW_NUMBER, RANK）是面试高频点</div></div></div>
+  <div class="task" data-id="sql-4"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">完成 LeetCode SQL 5 道中等题</span><div class="desc">LC 570, 1068, 1193, 1280, 1321</div></div></div>
+</div>
+<div class="section" id="sec-habit">
+  <h2><span class="icon">🔧</span>五、日常习惯养成</h2>
+
+  <div class="task" data-id="habit-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">用 Git 管理所有练习代码（不再用"随手记事本"）</span><div class="desc">每天至少 commit 一次，体会到版本控制的好处</div></div></div>
+  <div class="task" data-id="habit-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">浏览 AI 行业资讯 ≥10 分钟/天</span><div class="desc">推荐：机器之心、量子位、42章经（微信读书）；英文：Papers with Code trending</div></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p class="progress-text" id="progress-text">已加载进度…</p>
+
+<script>
+const LS_KEY = 'plan-2026-05';
+function saveAndUpdate() {
+  const checks = {};
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    checks[el.dataset.id] = cb.checked;
+    if (cb.checked) el.classList.add('completed'); else el.classList.remove('completed');
+  });
+  localStorage.setItem(LS_KEY, JSON.stringify(checks));
+  updateProgress(checks);
+}
+function updateProgress(checks) {
+  const vals = Object.values(checks);
+  const done = vals.filter(v=>v).length;
+  const total = vals.length;
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  document.getElementById('progress-bar').style.width = pct+'%';
+  document.getElementById('progress-text').textContent = done+'/'+total+' 已完成（'+pct+'%）';
+}
+(function init() {
+  const saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    if (saved[el.dataset.id]) { cb.checked = true; el.classList.add('completed'); }
+  });
+  const checks = {};
+  document.querySelectorAll('.task').forEach(el => { checks[el.dataset.id] = el.querySelector('input[type="checkbox"]').checked; });
+  updateProgress(checks);
+})();
+</script>
+
+</body>
+</html>

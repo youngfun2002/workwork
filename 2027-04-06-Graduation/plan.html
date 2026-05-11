@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027年4-6月 — 毕业与入职</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#818cf8; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
+  h1 { font-size:2em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:32px; font-size:0.95em; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.2em; margin-bottom:16px; color:var(--accent); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; }
+  .task .desc { font-size:0.9em; color:var(--sub); margin-top:2px; }
+  .task .deadline { font-size:0.78em; color:var(--deadline); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .progress { margin-top:16px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; }
+  .progress-text { font-size:0.85em; color:var(--sub); margin-top:6px; text-align:right; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:0.9em; color:var(--warn); }
+  @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 2027年4-6月 — 毕业与入职 🎓</h1>
+<p class="subtitle">阶段目标：完成答辩 · 办好毕业手续 · 做好入职准备</p>
+
+<div class="section">
+  <h2>🎓 一、毕业答辩</h2>
+  <div class="task" data-id="grad-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">大论文定稿（4月底前）</span></div></div>
+  <div class="task" data-id="grad-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">准备答辩 PPT，找同学预讲 2 次</span><div class="desc">控制在 20 分钟内，重点讲你做了什么、为什么这样做、结果怎么样</div></div></div>
+  <div class="task" data-id="grad-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">毕业答辩通过 + 论文终稿提交</span><div class="deadline">⏰ 截止：5月31日</div></div></div>
+</div>
+
+<div class="section">
+  <h2>📋 二、毕业手续</h2>
+  <div class="task" data-id="proc-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">三方协议 / 报到证 / 档案转递 / 户口迁移（如需）</span></div></div>
+  <div class="task" data-id="proc-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">租房（如去新城市，5月提前看房）</span></div></div>
+</div>
+
+<div class="section">
+  <h2>💼 三、入职准备</h2>
+  <div class="task" data-id="onboard-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">了解签约公司的技术栈，入职前补齐基础</span><div class="desc">如果公司用 Go/Java 而你只会 Python，6 月速成基础</div></div></div>
+  <div class="task" data-id="onboard-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">准备入职材料：证件照/银行卡/学历学位复印件等</span></div></div>
+  <div class="task" data-id="onboard-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">毕业旅行 + 调整心态，迎接第一份工作 🚀</span></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p class="progress-text" id="progress-text">已加载进度…</p>
+
+<script>
+const LS_KEY='plan-2027-04-06';function saveAndUpdate(){const c={};document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');c[e.dataset.id]=b.checked;b.checked?e.classList.add('completed'):e.classList.remove('completed')});localStorage.setItem(LS_KEY,JSON.stringify(c));updateProgress(c)}function updateProgress(c){const v=Object.values(c),d=v.filter(x=>x).length,t=v.length,p=t>0?Math.round(d/t*100):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent=d+'/'+t+' 已完成（'+p+'%）'}(function(){const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');if(s[e.dataset.id]){b.checked=true;e.classList.add('completed')}});const c={};document.querySelectorAll('.task').forEach(e=>{c[e.dataset.id]=e.querySelector('input[type="checkbox"]').checked});updateProgress(c)})();
+</script>
+</body>
+</html>

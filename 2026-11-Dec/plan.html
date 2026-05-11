@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026年11-12月 — 收割与决策期</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#60a5fa; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
+  h1 { font-size:2em; margin-bottom:4px; color:#fff; }
+  .subtitle { color:var(--sub); margin-bottom:32px; font-size:0.95em; }
+  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
+  .section h2 { font-size:1.2em; margin-bottom:16px; color:var(--accent); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .task:last-child { border-bottom:none; }
+  .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+  .task .content { flex:1; }
+  .task .desc { font-size:0.9em; color:var(--sub); margin-top:2px; }
+  .task .deadline { font-size:0.78em; color:var(--deadline); margin-top:2px; }
+  .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
+  .progress { margin-top:16px; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .progress-bar { height:100%; background:var(--accent); border-radius:3px; transition:width .4s; }
+  .progress-text { font-size:0.85em; color:var(--sub); margin-top:6px; text-align:right; }
+  .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-top:16px; font-size:0.9em; color:var(--warn); }
+  @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+</style>
+</head>
+<body>
+
+<h1>📋 2026年11-12月 — 收割与决策期</h1>
+<p class="subtitle">阶段目标：收割 offer · 谈薪 · 做出最终选择 · 若无 offer 则调整策略备战春招</p>
+
+<div class="section">
+  <h2>🏆 一、Offer 管理与决策</h2>
+  <div class="task" data-id="offer-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">制作 Offer 对比表</span><div class="desc">维度：薪资(总包/月薪/公积金比例)、岗位内容、团队氛围(通过师兄了解)、城市、发展空间、加班情况</div></div></div>
+  <div class="task" data-id="offer-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">谈薪：如果有多个 offer，用 A 的 offer 去 match B</span><div class="desc">"我手上还有另一个 offer 是 XX 万，但我更想来贵公司，薪资能不能 match 一下？"——这是正当操作</div></div></div>
+  <div class="task" data-id="offer-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">12月中旬前做出签三方决定</span><div class="desc">不要拖到最后一天，好聚好散，被催签的公司也需要时间补招</div><div class="deadline">⏰ 截止：12月15日</div></div></div>
+</div>
+
+<div class="section">
+  <h2>🔄 二、若无 Offer — 紧急调整</h2>
+  <div class="note">⚠️ 如果 11 月底仍然没有 offer，不要慌，但要果断调整</div>
+  <div class="task" data-id="adj-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">分析原因：是简历没过？笔试没过？一面挂？二面挂？</span><div class="desc">不同环节挂掉意味着不同的问题：简历挂→缺实习/论文名；笔试挂→刷题量不够；一面挂→ML基础或代码不够；二面挂→项目深度或沟通问题</div></div></div>
+  <div class="task" data-id="adj-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">拓宽方向：补充投递数据分析岗 / Python 后端开发岗 / 国企科技岗</span><div class="desc">你的技术栈足够胜任这些岗位，不要纠结"算法岗"的标签</div></div></div>
+  <div class="task" data-id="adj-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">拓宽城市：加投广州、东莞、珠海的公司</span></div></div>
+  <div class="task" data-id="adj-4"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">12月继续补投补录岗位，同时规划春招备战方案</span></div></div>
+</div>
+
+<div class="section">
+  <h2>📄 三、论文推进</h2>
+  <div class="task" data-id="paper-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">秋招基本结束后，重心回归论文</span></div></div>
+  <div class="task" data-id="paper-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">如会议论文被录用，更新简历并通知已联系的公司</span></div></div>
+</div>
+
+<div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<p class="progress-text" id="progress-text">已加载进度…</p>
+
+<script>
+const LS_KEY='plan-2026-11-12';function saveAndUpdate(){const c={};document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');c[e.dataset.id]=b.checked;b.checked?e.classList.add('completed'):e.classList.remove('completed')});localStorage.setItem(LS_KEY,JSON.stringify(c));updateProgress(c)}function updateProgress(c){const v=Object.values(c),d=v.filter(x=>x).length,t=v.length,p=t>0?Math.round(d/t*100):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent=d+'/'+t+' 已完成（'+p+'%）'}(function(){const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');if(s[e.dataset.id]){b.checked=true;e.classList.add('completed')}});const c={};document.querySelectorAll('.task').forEach(e=>{c[e.dataset.id]=e.querySelector('input[type="checkbox"]').checked});updateProgress(c)})();
+</script>
+</body>
+</html>
