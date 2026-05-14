@@ -29,6 +29,11 @@
   .stat .num { font-size:2em; font-weight:700; color:var(--accent); }
   .stat .label { font-size:0.8em; color:var(--sub); margin-top:4px; }
   @media (max-width:600px) { body { padding:12px; } .section { padding:16px; } }
+
+  .nav-links { display:flex; gap:12px; margin-bottom:20px; }
+  .nav-links a { color:var(--accent); text-decoration:none; font-size:0.9em; }
+  .nav-links a:hover { text-decoration:underline; }
+  .click-hint { font-size:0.75em; color:var(--sub); text-align:center; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -50,36 +55,131 @@
 
 <div class="section">
   <h2>🎯 一、投递节奏</h2>
-  <div class="task" data-id="apply-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每周投递 ≥8 家，9月底累计 ≥25 家</span><div class="desc">海投策略：大厂+中厂+AI创业公司+国企全面覆盖。不要挑，拿到offer再挑</div></div></div>
-  <div class="task" data-id="apply-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">优先投递有内推渠道的公司（通过率+50%）</span><div class="desc">牛客网找内推码、师兄师姐转投、LinkedIn联系校友</div></div></div>
-  <div class="task" data-id="apply-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">维护"投递跟踪表"：每家公司状态标记（已投/笔试/一面/二面/offer/挂）</span></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="apply-1"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">每周投递 ≥8 家，9月底累计 ≥25 家</span><div class="desc">海投策略：大厂+中厂+AI创业公司+国企全面覆盖。不要挑，拿到offer再挑</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="apply-2"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">优先投递有内推渠道的公司（通过率+50%）</span><div class="desc">牛客网找内推码、师兄师姐转投、LinkedIn联系校友</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="apply-3"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">维护"投递跟踪表"：每家公司状态标记（已投/笔试/一面/二面/offer/挂）</span><div class="note-preview"></div></div></div>
 </div>
 
 <div class="section">
   <h2>📝 二、笔试</h2>
-  <div class="task" data-id="exam-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每次笔试前复习该公司往年笔试题</span><div class="desc">牛客网/一亩三分地搜面经</div></div></div>
-  <div class="task" data-id="exam-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">笔试后立即记录题型，补充到"笔试经验库"</span><div class="desc">这会在后续笔试中反复用到</div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="exam-1"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">每次笔试前复习该公司往年笔试题</span><div class="desc">牛客网/一亩三分地搜面经</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="exam-2"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">笔试后立即记录题型，补充到"笔试经验库"</span><div class="desc">这会在后续笔试中反复用到</div><div class="note-preview"></div></div></div>
 </div>
 
 <div class="section">
   <h2>🎤 三、面试与复盘（核心）</h2>
   <div class="note">⚠️ 每次面试后必须24小时内完成复盘。复盘质量决定你下一次面试的通过率</div>
-  <div class="task" data-id="intv-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每次面试后记录完整的"面试复盘卡"</span><div class="desc">包含：面试官问了什么？我哪里答得好？哪里答得差？下一次怎么改进？被问到的算法题是什么？</div></div></div>
-  <div class="task" data-id="intv-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每周汇总一次"本周面试高频题"TOP 5</span><div class="desc">统计哪些知识点被反复问，说明这是行业热点</div></div></div>
-  <div class="task" data-id="intv-3"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">10月中旬评估结果：如果 offer 为 0，调整策略</span><div class="desc">可能需调整：降低目标公司档次/放宽城市范围/考虑转数据分析方向</div><div class="deadline">⏰ 截止：10月15日</div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="intv-1"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">每次面试后记录完整的"面试复盘卡"</span><div class="desc">包含：面试官问了什么？我哪里答得好？哪里答得差？下一次怎么改进？被问到的算法题是什么？</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="intv-2"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">每周汇总一次"本周面试高频题"TOP 5</span><div class="desc">统计哪些知识点被反复问，说明这是行业热点</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="intv-3"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">10月中旬评估结果：如果 offer 为 0，调整策略</span><div class="desc">可能需调整：降低目标公司档次/放宽城市范围/考虑转数据分析方向</div><div class="deadline">⏰ 截止：10月15日</div><div class="note-preview"></div></div></div>
 </div>
 
 <div class="section">
   <h2>💻 四、保持刷题手感</h2>
-  <div class="task" data-id="lc-1"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">每天至少 1 题，优先刷近期面经中出现的新题</span><div class="desc">不再追求数量，追求质量：每道题能讲、能写、能分析复杂度</div></div></div>
-  <div class="task" data-id="lc-2"><input type="checkbox" onchange="saveAndUpdate()"><div class="content"><span class="task-label">重做错题本中标记 ≥3 次的顽固错题</span></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="lc-1"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">每天至少 1 题，优先刷近期面经中出现的新题</span><div class="desc">不再追求数量，追求质量：每道题能讲、能写、能分析复杂度</div><div class="note-preview"></div></div></div>
+  <div class="task" onclick="handleTaskClick(event, this)" data-id="lc-2"><input type="checkbox" title="完成状态" onchange="handleCheckbox(this)"><div class="content"><span class="task-label">重做错题本中标记 ≥3 次的顽固错题</span><div class="note-preview"></div></div></div>
 </div>
 
 <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
 <p class="progress-text" id="progress-text">已加载进度…</p>
 
+<script src="../data.js"></script>
 <script>
-const LS_KEY='plan-2026-09-10';function saveAndUpdate(){const c={};document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');c[e.dataset.id]=b.checked;b.checked?e.classList.add('completed'):e.classList.remove('completed')});localStorage.setItem(LS_KEY,JSON.stringify(c));updateProgress(c)}function updateProgress(c){const v=Object.values(c),d=v.filter(x=>x).length,t=v.length,p=t>0?Math.round(d/t*100):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent=d+'/'+t+' 已完成（'+p+'%）'}(function(){const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');document.querySelectorAll('.task').forEach(e=>{const b=e.querySelector('input[type="checkbox"]');if(s[e.dataset.id]){b.checked=true;e.classList.add('completed')}});const c={};document.querySelectorAll('.task').forEach(e=>{c[e.dataset.id]=e.querySelector('input[type="checkbox"]').checked});updateProgress(c)})();
+const DATA_KEY = 'plan-2026-09-10';
+
+function handleCheckbox(checkbox) {
+  saveAndUpdate();
+}
+
+function handleTaskClick(event, taskEl) {
+  if (event.target.type === "checkbox") return;
+  const taskId = taskEl.dataset.id;
+  const label = taskEl.querySelector('.task-label').textContent;
+  showTaskDetail(taskId, label, DATA_KEY, 'current');
+}
+
+function onTaskUpdated(task) {
+  loadAndInit();
+}
+
+async function saveAndUpdate() {
+  const data = await DataStore.get(DATA_KEY);
+
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    const taskId = el.dataset.id;
+
+    if (!data[taskId]) {
+      data[taskId] = {};
+    }
+    data[taskId].done = cb.checked;
+
+    if (cb.checked) {
+      el.classList.add('completed');
+    } else {
+      el.classList.remove('completed');
+    }
+  });
+
+  await DataStore.set(DATA_KEY, data);
+  updateProgress(data);
+  updateNotePreviews(data);
+}
+
+async function loadAndInit() {
+  const data = await DataStore.get(DATA_KEY);
+
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    const taskId = el.dataset.id;
+    const taskData = data[taskId] || {};
+
+    cb.checked = taskData.done || false;
+    if (cb.checked) {
+      el.classList.add('completed');
+    } else {
+      el.classList.remove('completed');
+    }
+  });
+
+  updateProgress(data);
+  updateNotePreviews(data);
+}
+
+function updateNotePreviews(data) {
+  document.querySelectorAll('.task').forEach(el => {
+    const taskId = el.dataset.id;
+    const taskData = data[taskId] || {};
+    const preview = el.querySelector('.note-preview');
+
+    let html = '';
+    if (taskData.note) {
+      const shortNote = taskData.note.length > 30 ? taskData.note.substring(0, 30) + '...' : taskData.note;
+      html += `<span>📝 ${shortNote}</span>`;
+    }
+    if (taskData.files && taskData.files.length > 0) {
+      html += `<span class="file-count">📎 ${taskData.files.length}个附件</span>`;
+    }
+    preview.innerHTML = html;
+  });
+}
+
+function updateProgress(data) {
+  const vals = Object.values(data).map(v => v && v.done ? true : false);
+  const done = vals.filter(v => v).length;
+  const total = document.querySelectorAll('.task').length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done}/${total} 已完成（${pct}%）`;
+}
+
+document.addEventListener('DOMContentLoaded', loadAndInit);
 </script>
+
+<div class="nav-links">
+  <a href="../dashboard.html">← 返回总览</a>
+  <a href="../daily_checklist.html">每日打卡</a>
+</div>
 </body>
 </html>

@@ -33,10 +33,18 @@
   .stat .num { font-size:1.8em; font-weight:700; color:var(--accent); }
   .stat .label { font-size:0.8em; color:var(--sub); margin-top:4px; }
   .note { background:#1a2332; border-left:3px solid var(--warn); padding:12px 16px; border-radius:0 8px 8px 0; margin-bottom:16px; font-size:0.9em; color:var(--warn); }
+  .nav-links { display:flex; gap:12px; margin-bottom:20px; }
+  .nav-links a { color:var(--accent); text-decoration:none; font-size:0.9em; }
+  .nav-links a:hover { text-decoration:underline; }
   @media (max-width:600px) { body { padding:12px; } .row { grid-template-columns:1fr; } .stat-box { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
+
+<div class="nav-links">
+  <a href="../dashboard.html">← 返回总览</a>
+  <a href="../daily_checklist.html">每日打卡</a>
+</div>
 
 <h1>📋 面试复盘卡</h1>
 <p class="subtitle">每次面试后24小时内填写。复盘质量决定下一次通过率。</p>
@@ -104,10 +112,11 @@
   <div id="history"></div>
 </div>
 
+<script src="../data.js"></script>
 <script>
-const LS_KEY = 'interview-review-cards';
+const DATA_KEY = 'interview-review-cards';
 
-function saveCard() {
+async function saveCard() {
   const card = {
     id: Date.now(),
     company: document.getElementById('company').value.trim(),
@@ -125,9 +134,11 @@ function saveCard() {
   };
   if (!card.company || !card.date) { alert('至少填写公司名和面试日期'); return; }
 
-  const cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+  const data = await DataStore.get(DATA_KEY);
+  let cards = data.cards || [];
   cards.unshift(card);
-  localStorage.setItem(LS_KEY, JSON.stringify(cards));
+  data.cards = cards;
+  await DataStore.set(DATA_KEY, data);
   renderHistory();
   clearForm();
 }
@@ -138,8 +149,9 @@ function clearForm() {
   document.getElementById('feeling').value = '5 — 很顺畅，基本都答上来了';
 }
 
-function renderHistory() {
-  const cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+async function renderHistory() {
+  const data = await DataStore.get(DATA_KEY);
+  let cards = data.cards || [];
   cards.sort((a,b) => b.date.localeCompare(a.date));
 
   let pass = 0, fail = 0;
@@ -165,10 +177,12 @@ function renderHistory() {
   document.getElementById('history').innerHTML = html || '<p style="color:var(--sub);">暂无记录，面试后及时填写。</p>';
 }
 
-function deleteCard(id) {
-  let cards = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+async function deleteCard(id) {
+  const data = await DataStore.get(DATA_KEY);
+  let cards = data.cards || [];
   cards = cards.filter(c => c.id !== id);
-  localStorage.setItem(LS_KEY, JSON.stringify(cards));
+  data.cards = cards;
+  await DataStore.set(DATA_KEY, data);
   renderHistory();
 }
 

@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习资源中心</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --accent:#38bdf8; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; --purple:#a78bfa; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh; }
+
+  /* 顶部导航 */
+  .top-nav {
+    background: var(--card);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-nav h1 { font-size: 1.3em; color: #fff; }
+  .nav-right { display: flex; gap: 12px; align-items: center; }
+  .nav-right a { color: var(--accent); text-decoration: none; font-size: 0.9em; }
+  .nav-right a:hover { text-decoration: underline; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Tab 切换 */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px 16px;
+    color: var(--sub);
+    font-size: 0.95em;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .tab-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+  .tab-btn:hover:not(.active) { background: rgba(56,189,248,0.1); color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* 分类卡片 */
+  .category {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .category h2 {
+    font-size: 1.1em;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .category h2 .badge {
+    font-size: 0.7em;
+    background: var(--accent);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* 资源卡片网格 */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .resource-card {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .resource-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .resource-card a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+  .resource-card a:hover { color: var(--accent); }
+  .resource-card .desc { font-size: 0.82em; color: var(--sub); }
+  .resource-card .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .tag {
+    font-size: 0.7em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--sub);
+  }
+  .tag.hot { background: rgba(248,113,113,0.2); color: var(--deadline); }
+  .tag.recommend { background: rgba(74,222,128,0.2); color: var(--done); }
+  .tag.cn { background: rgba(167,139,250,0.2); color: var(--purple); }
+
+  /* LeetCode 题单表格 */
+  .problem-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88em;
+    margin-top: 8px;
+  }
+  .problem-table th {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+    color: var(--sub);
+    font-weight: 600;
+    font-size: 0.85em;
+  }
+  .problem-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(51,65,85,0.3);
+  }
+  .problem-table tr:hover { background: rgba(56,189,248,0.03); }
+  .problem-table a { color: var(--text); text-decoration: none; }
+  .problem-table a:hover { color: var(--accent); text-decoration: underline; }
+  .diff-easy { color: var(--done); font-weight: 600; }
+  .diff-medium { color: var(--warn); font-weight: 600; }
+  .diff-hard { color: var(--deadline); font-weight: 600; }
+  .check-done { color: var(--done); }
+
+  /* ML 知识点树 */
+  .knowledge-tree { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .k-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .k-item .icon { font-size: 1.2em; }
+  .k-item .info { flex: 1; }
+  .k-item .title { font-size: 0.9em; font-weight: 500; }
+  .k-item .sub { font-size: 0.78em; color: var(--sub); }
+  .k-item .mastery {
+    font-size: 0.75em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mastery-0 { background: var(--border); color: var(--sub); }
+  .mastery-1 { background: rgba(248,113,113,0.2); color: var(--deadline); }
+  .mastery-2 { background: rgba(251,191,36,0.2); color: var(--warn); }
+  .mastery-3 { background: rgba(74,222,128,0.2); color: var(--done); }
+  .k-item a { color: var(--accent); text-decoration: none; font-size: 0.82em; }
+  .k-item a:hover { text-decoration: underline; }
+
+  /* 学习路径 */
+  .path-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .path-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    position: relative;
+  }
+  .path-step::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 32px;
+    bottom: -2px;
+    width: 2px;
+    background: var(--border);
+  }
+  .path-step:last-child::before { display: none; }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.75em;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: 600; font-size: 0.9em; }
+  .step-desc { font-size: 0.82em; color: var(--sub); margin-top: 2px; }
+  .step-links { margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .step-links a { color: var(--accent); font-size: 0.8em; text-decoration: none; }
+  .step-links a:hover { text-decoration: underline; }
+
+  /* 进度统计 */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+  }
+  .stat-num { font-size: 1.6em; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.78em; color: var(--sub); }
+
+  @media (max-width: 600px) {
+    .container { padding: 12px; }
+    .resource-grid { grid-template-columns: 1fr; }
+    .stats-bar { flex-direction: column; }
+    .tabs { flex-wrap: wrap; }
+    .tab-btn { font-size: 0.85em; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <h1>📚 学习资源中心</h1>
+  <div class="nav-right">
+    <a href="../dashboard.html">← 返回总览</a>
+    <a href="../daily_checklist.html">每日打卡</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- 进度统计 -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num" id="stat-lc">0</div>
+      <div class="stat-label">LeetCode 已刷</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-ml">0</div>
+      <div class="stat-label">ML 知识点已复习</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-sql">0</div>
+      <div class="stat-label">SQL 已完成</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">总学习天数</div>
+    </div>
+  </div>
+
+  <!-- Tab 切换 -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('leetcode')">LeetCode 刷题</button>
+    <button class="tab-btn" onclick="switchTab('ml')">ML/DL 知识</button>
+    <button class="tab-btn" onclick="switchTab('sql')">SQL 专项</button>
+    <button class="tab-btn" onclick="switchTab('job')">求职准备</button>
+    <button class="tab-btn" onclick="switchTab('all')">全部资源</button>
+  </div>
+
+  <!-- ==================== LeetCode Tab ==================== -->
+  <div class="tab-content active" id="tab-leetcode">
+
+    <div class="category">
+      <h2>🔥 推荐刷题路线 <span class="badge">按优先级排序</span></h2>
+      <div class="path-steps">
+        <div class="path-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">LeetCode Hot 100（中文站）</div>
+            <div class="step-desc">最高频的 100 道面试题，覆盖所有核心算法类型</div>
+            <div class="step-links">
+              <a href="https://leetcode.cn/studyplan/top-100-liked/" target="_blank">🔗 题单链接</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">NeetCode 150</div>
+            <div class="step-desc">按分类整理的 150 题，每题附视频讲解，适合系统学习</div>
+            <div class="step-links">
+              <a href="https://neetcode.io/practice" target="_blank">🔗 官网</a>
+              <a href="https://github.com/neetcode-gh/leetcode" target="_blank">🔗 GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">代码随想录</div>
+            <div class="step-desc">中文最系统的刷题指南，循序渐进，附详细思路讲解</div>
+            <div class="step-links">
+              <a href="https://programmercarl.com/" target="_blank">🔗 在线阅读</a>
+              <a href="https://github.com/youngyangyang04/leetcode-master" target="_blank">🔗 GitHub</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Grind 75（可自定义）</div>
+            <div class="step-desc">可按时间自定义题单，适合有时间限制的备战</div>
+            <div class="step-links">
+              <a href="https://www.techinterviewhandbook.org/grind75" target="_blank">🔗 题单生成器</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">LeetCode 75（官方）</div>
+            <div class="step-desc">官方精选 75 题，适合快速过一遍核心题型</div>
+            <div class="step-links">
+              <a href="https://leetcode.com/studyplan/leetcode-75/" target="_blank">🔗 题单链接</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>📋 精选 50 题（面试高频） <button onclick="randomLCProblem()" style="background:var(--accent);border:none;border-radius:6px;padding:4px 12px;color:#000;cursor:pointer;font-size:0.8em;font-weight:600;">🎲 随机一题</button></h2>
+      <table class="problem-table">
+        <thead>
+          <tr><th>#</th><th>题号</th><th>题目</th><th>难度</th><th>分类</th><th>状态</th></tr>
+        </thead>
+        <tbody id="lc-problem-list">
+        </tbody>
+      </table>
+    </div>
+
+    <div class="category">
+      <h2>🔗 LeetCode 学习资源</h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://leetcode.cn/problemset/" target="_blank">LeetCode 题库（中文站）</a>
+          <div class="desc">在线刷题平台，支持 Python/C++/Java 等多语言</div>
+          <div class="tags"><span class="tag recommend">必备</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/剑指%20Offer%20题解%20-%20目录.md" target="_blank">剑指 Offer 题解（CS-Notes）</a>
+          <div class="desc">经典面试题详解，每题附图解和复杂度分析</div>
+          <div class="tags"><span class="tag hot">高频</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/Leetcode%20题解%20-%20目录.md" target="_blank">LeetCode 题解（CS-Notes）</a>
+          <div class="desc">按难度和类型整理的 LeetCode 题解合集</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/TheAlgorithms/Python" target="_blank">TheAlgorithms - Python</a>
+          <div class="desc">所有算法的 Python 实现，适合学习算法原理</div>
+          <div class="tags"><span class="tag">算法库</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning" target="_blank">AiLearning（ApacheCN）</a>
+          <div class="desc">机器学习实战代码，含 KNN/决策树/SVM/PCA 等</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ML/DL Tab ==================== -->
+  <div class="tab-content" id="tab-ml">
+
+    <div class="category">
+      <h2>🧠 ML 知识点清单 <span class="badge">点击掌握度可切换</span></h2>
+      <div class="knowledge-tree" id="ml-knowledge-tree">
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>🔗 ML/DL 学习资源</h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://github.com/amusi/Deep-Learning-Interview-Book" target="_blank">深度学习面试宝典</a>
+          <div class="desc">覆盖 ML/DL/CV/NLP/推荐系统，附思维导图</div>
+          <div class="tags"><span class="tag hot">面试必备</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/fighting41love/funNLP" target="_blank">funNLP（NLP资源库）</a>
+          <div class="desc">几乎最全的中文 NLP 资源库，含 LLM/ChatGPT 相关</div>
+          <div class="tags"><span class="tag hot">超全</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning/blob/master/docs/ml/2.md" target="_blank">KNN 近邻算法详解</a>
+          <div class="desc">机器学习实战第 2 章，含 Python 代码实现</div>
+          <div class="tags"><span class="tag">基础</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning/blob/master/docs/ml/6.md" target="_blank">SVM 支持向量机详解</a>
+          <div class="desc">机器学习实战第 6 章，含核函数和 SMO 算法</div>
+          <div class="tags"><span class="tag">基础</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning/blob/master/docs/ml/8.md" target="_blank">回归算法详解</a>
+          <div class="desc">线性回归/岭回归/Lasso，含正则化原理</div>
+          <div class="tags"><span class="tag">基础</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning/blob/master/docs/ml/10.md" target="_blank">K-Means 聚类详解</a>
+          <div class="desc">无监督学习核心算法，含肘部法则和轮廓系数</div>
+          <div class="tags"><span class="tag">基础</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.cyc2018.xyz" target="_blank">CS-Notes（在线阅读）</a>
+          <div class="desc">涵盖算法/OS/网络/数据库/系统设计，面试通用知识</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/算法%20-%20目录.md" target="_blank">算法基础（CS-Notes）</a>
+          <div class="desc">排序/查找/图论/动态规划等算法基础</div>
+          <div class="tags"><span class="tag">算法</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://feisky.xyz/machine-learning" target="_blank">机器学习笔记</a>
+          <div class="desc">系统化的 ML 笔记，覆盖经典算法和最新进展</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SQL Tab ==================== -->
+  <div class="tab-content" id="tab-sql">
+
+    <div class="category">
+      <h2>🗄️ SQL 学习路径</h2>
+      <div class="path-steps">
+        <div class="path-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">基础语法</div>
+            <div class="step-desc">SELECT / WHERE / GROUP BY / HAVING / ORDER BY / JOIN</div>
+            <div class="step-links">
+              <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/SQL%20语法.md" target="_blank">🔗 SQL 语法详解</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">LeetCode SQL 简单题（10 题）</div>
+            <div class="step-desc">SELECT/WHERE/JOIN 基础操作</div>
+            <div class="step-links">
+              <a href="https://leetcode.cn/problemset/database/" target="_blank">🔗 LeetCode 数据库题库</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">进阶：子查询 + 窗口函数</div>
+            <div class="step-desc">ROW_NUMBER / RANK / LAG / LEAD / SUM() OVER()</div>
+            <div class="step-links">
+              <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/SQL%20练习.md" target="_blank">🔗 SQL 练习题</a>
+            </div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">LeetCode SQL 中等题（10 题）</div>
+            <div class="step-desc">复杂 JOIN / 子查询 / 窗口函数综合运用</div>
+          </div>
+        </div>
+        <div class="path-step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">数据库原理</div>
+            <div class="step-desc">索引/B+树/事务/锁/MVCC — 面试常问</div>
+            <div class="step-links">
+              <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/数据库系统原理.md" target="_blank">🔗 数据库原理</a>
+              <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/MySQL.md" target="_blank">🔗 MySQL 详解</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>📋 SQL 精选 30 题 <button onclick="randomSQLProblem()" style="background:var(--accent);border:none;border-radius:6px;padding:4px 12px;color:#000;cursor:pointer;font-size:0.8em;font-weight:600;">🎲 随机一题</button></h2>
+      <table class="problem-table">
+        <thead>
+          <tr><th>#</th><th>题号</th><th>题目</th><th>难度</th><th>考点</th><th>状态</th></tr>
+        </thead>
+        <tbody id="sql-problem-list">
+        </tbody>
+      </table>
+    </div>
+
+    <div class="category">
+      <h2>🔗 SQL 学习资源</h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://leetcode.cn/problemset/database/" target="_blank">LeetCode 数据库题库</a>
+          <div class="desc">在线练习 SQL，支持 MySQL/PostgreSQL/MS SQL Server</div>
+          <div class="tags"><span class="tag recommend">必备</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://sqlzoo.net/" target="_blank">SQLZoo</a>
+          <div class="desc">交互式 SQL 学习平台，从 SELECT 到 JOIN 逐步进阶</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/SQL%20语法.md" target="_blank">SQL 语法速查（CS-Notes）</a>
+          <div class="desc">SQL 核心语法整理，适合快速复习</div>
+          <div class="tags"><span class="tag">速查</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/SQL%20练习.md" target="_blank">SQL 练习题（CS-Notes）</a>
+          <div class="desc">精选 SQL 练习题，附详细解答</div>
+          <div class="tags"><span class="tag">练习</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/数据库系统原理.md" target="_blank">数据库系统原理</a>
+          <div class="desc">索引/事务/锁/MVCC 等面试常问原理</div>
+          <div class="tags"><span class="tag hot">面试高频</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/CyC2018/CS-Notes/blob/master/notes/MySQL.md" target="_blank">MySQL 详解</a>
+          <div class="desc">MySQL 存储引擎/索引优化/事务隔离级别</div>
+          <div class="tags"><span class="tag hot">面试高频</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 求职准备 Tab ==================== -->
+  <div class="tab-content" id="tab-job">
+
+    <div class="category">
+      <h2>📝 简历撰写 <span class="badge">STAR 法则</span></h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://github.com/resumejob/awesome-resume" target="_blank">Awesome Resume（简历模板库）</a>
+          <div classdesc">中英文简历模板，含技术岗、产品岗等</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/yangshun/tech-interview-handbook/blob/main/resume.md" target="_blank">Tech Interview Handbook - Resume</a>
+          <div class="desc">技术岗简历撰写指南，含 STAR 法则和量化技巧</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.overleaf.com/latex/templates/tagged/cv" target="_blank">Overleaf 简历模板</a>
+          <div class="desc">LaTeX 简历模板，适合学术/技术岗</div>
+          <div class="tags"><span class="tag">LaTeX</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>🎯 面试准备 <span class="badge">算法 + 系统设计</span></h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://github.com/yangshun/tech-interview-handbook" target="_blank">Tech Interview Handbook</a>
+          <div class="desc">最全面的技术面试指南，含算法/系统设计/行为面试</div>
+          <div class="tags"><span class="tag hot">必备</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/donnemartin/system-design-primer" target="_blank">System Design Primer</a>
+          <div class="desc">系统设计面试指南，含常见系统设计题详解</div>
+          <div class="tags"><span class="tag hot">高频</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/yangshun/tech-interview-handbook/blob/main/behavioral-interview.md" target="_blank">Behavioral Interview Guide</a>
+          <div class="desc">行为面试指南，含 STAR 法则和常见问题</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>🏢 实习/校招投递 <span class="badge">信息聚合</span></h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://www.nowcoder.com/" target="_blank">牛客网</a>
+          <div class="desc">校招信息聚合，含内推码、面经、笔试题</div>
+          <div class="tags"><span class="tag hot">必备</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.zhipin.com/" target="_blank">Boss直聘</a>
+          <div class="desc">实习/校招岗位搜索，可直接与 HR 沟通</div>
+          <div class="tags"><span class="tag hot">必备</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.linkedin.com/" target="_blank">LinkedIn</a>
+          <div class="desc">职场社交平台，适合找内推和了解公司信息</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/yangshun/tech-interview-handbook/blob/main/job-search.md" target="_blank">Job Search Guide</a>
+          <div class="desc">求职策略指南，含时间线规划和投递技巧</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>📊 面经/薪资参考 <span class="badge">信息收集</span></h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://www.nowcoder.com/discuss/tag/639" target="_blank">牛客网面经区</a>
+          <div class="desc">各公司面试经验分享，含面试题目和难度</div>
+          <div class="tags"><span class="tag hot">高频</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://offershow.cn/" target="_blank">OfferShow</a>
+          <div class="desc">薪资爆料平台，可查询各公司各岗位薪资范围</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.zhihu.com/topic/19551215/hot" target="_blank">知乎校招话题</a>
+          <div class="desc">校招经验分享，含时间线、流程、注意事项</div>
+          <div class="tags"><span class="tag cn">中文</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== 全部资源 Tab ==================== -->
+  <div class="tab-content" id="tab-all">
+    <div class="category">
+      <h2>🌐 综合学习资源</h2>
+      <div class="resource-grid">
+        <div class="resource-card">
+          <a href="https://www.cyc2018.xyz" target="_blank">CS-Notes</a>
+          <div class="desc">算法/OS/网络/数据库/Java/系统设计，GitHub 170k+ star</div>
+          <div class="tags"><span class="tag hot">超火</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/amusi/Deep-Learning-Interview-Book" target="_blank">深度学习面试宝典</a>
+          <div class="desc">ML/DL/CV/NLP/推荐系统全覆盖</div>
+          <div class="tags"><span class="tag hot">面试必备</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://programmercarl.com/" target="_blank">代码随想录</a>
+          <div class="desc">最系统的 LeetCode 刷题指南</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://neetcode.io/practice" target="_blank">NeetCode 150</a>
+          <div class="desc">按分类的 150 题 + 视频讲解</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/fighting41love/funNLP" target="_blank">funNLP</a>
+          <div class="desc">最全中文 NLP 资源库</div>
+          <div class="tags"><span class="tag hot">超全</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/apachecn/AiLearning" target="_blank">AiLearning（ApacheCN）</a>
+          <div class="desc">机器学习实战代码合集</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/TheAlgorithms/Python" target="_blank">TheAlgorithms - Python</a>
+          <div class="desc">所有算法的 Python 实现</div>
+          <div class="tags"><span class="tag">算法库</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.techinterviewhandbook.org/grind75" target="_blank">Grind 75</a>
+          <div class="desc">可自定义的面试刷题计划</div>
+          <div class="tags"><span class="tag">工具</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://sqlzoo.net/" target="_blank">SQLZoo</a>
+          <div class="desc">交互式 SQL 学习平台</div>
+          <div class="tags"><span class="tag recommend">推荐</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://leetcode.cn/studyplan/top-100-liked/" target="_blank">LeetCode Hot 100</a>
+          <div class="desc">最高频 100 道面试题</div>
+          <div class="tags"><span class="tag hot">高频</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://github.com/yangshun/tech-interview-handbook" target="_blank">Tech Interview Handbook</a>
+          <div class="desc">技术面试全流程指南</div>
+          <div class="tags"><span class="tag hot">必备</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://www.nowcoder.com/" target="_blank">牛客网</a>
+          <div class="desc">校招信息聚合 + 面经</div>
+          <div class="tags"><span class="tag hot">必备</span><span class="tag cn">中文</span></div>
+        </div>
+        <div class="resource-card">
+          <a href="https://offershow.cn/" target="_blank">OfferShow</a>
+          <div class="desc">薪资爆料平台</div>
+          <div class="tags"><span class="tag recommend">推荐</span><span class="tag cn">中文</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="../data.js"></script>
+<script>
+// ==================== Tab 切换 ====================
+function switchTab(name, updateHash) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const btn = document.querySelector(`.tab-btn[onclick*="'${name}'"]`);
+  if (btn) btn.classList.add('active');
+  if (updateHash !== false) location.hash = 'tab-' + name;
+}
+
+// ==================== LeetCode 精选 50 题 ====================
+const LC_PROBLEMS = [
+  { id: 1, name: '两数之和', diff: 'easy', tag: '哈希表', link: 'https://leetcode.cn/problems/two-sum/' },
+  { id: 2, name: '无重复字符的最长子串', diff: 'medium', tag: '滑动窗口', link: 'https://leetcode.cn/problems/longest-substring-without-repeating-characters/' },
+  { id: 3, name: '最长回文子串', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/longest-palindromic-substring/' },
+  { id: 4, name: '合并两个有序链表', diff: 'easy', tag: '链表', link: 'https://leetcode.cn/problems/merge-two-sorted-lists/' },
+  { id: 5, name: '最大子数组和', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/maximum-subarray/' },
+  { id: 6, name: '三数之和', diff: 'medium', tag: '双指针', link: 'https://leetcode.cn/problems/3sum/' },
+  { id: 7, letter: '7', name: '反转链表', diff: 'easy', tag: '链表', link: 'https://leetcode.cn/problems/reverse-linked-list/' },
+  { id: 8, name: '有效的括号', diff: 'easy', tag: '栈', link: 'https://leetcode.cn/problems/valid-parentheses/' },
+  { id: 9, name: '合并两个有序数组', diff: 'easy', tag: '双指针', link: 'https://leetcode.cn/problems/merge-sorted-array/' },
+  { id: 10, name: '二叉树的中序遍历', diff: 'easy', tag: '二叉树', link: 'https://leetcode.cn/problems/binary-tree-inorder-traversal/' },
+  { id: 11, name: '二叉树的最大深度', diff: 'easy', tag: 'DFS', link: 'https://leetcode.cn/problems/maximum-depth-of-binary-tree/' },
+  { id: 12, name: '对称二叉树', diff: 'easy', tag: '递归', link: 'https://leetcode.cn/problems/symmetric-tree/' },
+  { id: 13, name: '二叉树的层序遍历', diff: 'medium', tag: 'BFS', link: 'https://leetcode.cn/problems/binary-tree-level-order-traversal/' },
+  { id: 14, name: '翻转二叉树', diff: 'easy', tag: '递归', link: 'https://leetcode.cn/problems/invert-binary-tree/' },
+  { id: 15, name: '买卖股票的最佳时机', diff: 'easy', tag: '贪心', link: 'https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/' },
+  { id: 16, name: '只出现一次的数字', diff: 'easy', tag: '位运算', link: 'https://leetcode.cn/problems/single-number/' },
+  { id: 17, name: '环形链表', diff: 'easy', tag: '快慢指针', link: 'https://leetcode.cn/problems/linked-list-cycle/' },
+  { id: 18, name: '最小栈', diff: 'medium', tag: '栈', link: 'https://leetcode.cn/problems/min-stack/' },
+  { id: 19, name: '相交链表', diff: 'easy', tag: '链表', link: 'https://leetcode.cn/problems/intersection-of-two-linked-lists/' },
+  { id: 20, name: "多数元素", diff: 'easy', tag: '投票法', link: 'https://leetcode.cn/problems/majority-element/' },
+  { id: 21, name: '反转二叉树', diff: 'medium', tag: '递归', link: 'https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/' },
+  { id: 22, name: '爬楼梯', diff: 'easy', tag: '动态规划', link: 'https://leetcode.cn/problems/climbing-stairs/' },
+  { id: 23, name: '合并二叉树', diff: 'easy', tag: '递归', link: 'https://leetcode.cn/problems/merge-two-binary-trees/' },
+  { id: 24, name: '二分查找', diff: 'easy', tag: '二分', link: 'https://leetcode.cn/problems/binary-search/' },
+  { id: 25, name: '搜索插入位置', diff: 'easy', tag: '二分', link: 'https://leetcode.cn/problems/search-insert-position/' },
+  { id: 26, name: '字母异位词分组', diff: 'medium', tag: '哈希表', link: 'https://leetcode.cn/problems/group-anagrams/' },
+  { id: 27, name: '最长连续序列', diff: 'medium', tag: '哈希表', link: 'https://leetcode.cn/problems/longest-consecutive-sequence/' },
+  { id: 28, name: '搜索旋转排序数组', diff: 'medium', tag: '二分', link: 'https://leetcode.cn/problems/search-in-rotated-sorted-array/' },
+  { id: 29, name: '寻找旋转排序数组中的最小值', diff: 'medium', tag: '二分', link: 'https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/' },
+  { id: 30, name: '岛屿数量', diff: 'medium', tag: 'DFS/BFS', link: 'https://leetcode.cn/problems/number-of-islands/' },
+  { id: 31, name: '腐烂的橘子', diff: 'medium', tag: 'BFS', link: 'https://leetcode.cn/problems/rotting-oranges/' },
+  { id: 32, name: '课程表', diff: 'medium', tag: '拓扑排序', link: 'https://leetcode.cn/problems/course-schedule/' },
+  { id: 33, name: '实现 Trie', diff: 'medium', tag: '前缀树', link: 'https://leetcode.cn/problems/implement-trie-prefix-tree/' },
+  { id: 34, name: '全排列', diff: 'medium', tag: '回溯', link: 'https://leetcode.cn/problems/permutations/' },
+  { id: 35, name: '子集', diff: 'medium', tag: '回溯', link: 'https://leetcode.cn/problems/subsets/' },
+  { id: 36, name: '电话号码的字母组合', diff: 'medium', tag: '回溯', link: 'https://leetcode.cn/problems/letter-combinations-of-a-phone-number/' },
+  { id: 37, name: '括号生成', diff: 'medium', tag: '回溯', link: 'https://leetcode.cn/problems/generate-parentheses/' },
+  { id: 38, name: '单词搜索', diff: 'medium', tag: '回溯', link: 'https://leetcode.cn/problems/word-search/' },
+  { id: 39, name: '零钱兑换', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/coin-change/' },
+  { id: 40, name: '最长递增子序列', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/longest-increasing-subsequence/' },
+  { id: 41, name: '编辑距离', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/edit-distance/' },
+  { id: 42, name: '打家劫舍', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/house-robber/' },
+  { id: 43, name: '完全平方数', diff: 'medium', tag: '动态规划', link: 'https://leetcode.cn/problems/perfect-squares/' },
+  { id: 44, name: '前 K 个高频元素', diff: 'medium', tag: '堆', link: 'https://leetcode.cn/problems/top-k-frequent-elements/' },
+  { id: 45, name: '数组中的第K个最大元素', diff: 'medium', tag: '快排/堆', link: 'https://leetcode.cn/problems/kth-largest-element-in-an-array/' },
+  { id: 46, name: '数据流的中位数', diff: 'hard', tag: '堆', link: 'https://leetcode.cn/problems/find-median-from-data-stream/' },
+  { id: 47, name: '接雨水', diff: 'hard', tag: '双指针/单调栈', link: 'https://leetcode.cn/problems/trapping-rain-water/' },
+  { id: 48, name: '最长有效括号', diff: 'hard', tag: '栈/DP', link: 'https://leetcode.cn/problems/longest-valid-parentheses/' },
+  { id: 49, name: '最小覆盖子串', diff: 'hard', tag: '滑动窗口', link: 'https://leetcode.cn/problems/minimum-window-substring/' },
+  { id: 50, name: '柱状图中最大的矩形', diff: 'hard', tag: '单调栈', link: 'https://leetcode.cn/problems/largest-rectangle-in-histogram/' },
+];
+
+function renderLCProblems() {
+  const tbody = document.getElementById('lc-problem-list');
+  tbody.innerHTML = LC_PROBLEMS.map(p => {
+    const diffClass = p.diff === 'easy' ? 'diff-easy' : p.diff === 'medium' ? 'diff-medium' : 'diff-hard';
+    const diffLabel = p.diff === 'easy' ? 'Easy' : p.diff === 'medium' ? 'Medium' : 'Hard';
+    return `<tr>
+      <td>${p.id}</td>
+      <td><a href="${p.link}" target="_blank">${p.id}</a></td>
+      <td><a href="${p.link}" target="_blank">${p.name}</a></td>
+      <td class="${diffClass}">${diffLabel}</td>
+      <td><span class="tag">${p.tag}</span></td>
+      <td class="check-done" id="lc-status-${p.id}">⬜</td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== ML 知识点 ====================
+const ML_TOPICS = [
+  { icon: '📐', title: '线性回归', sub: '最小二乘法 / 梯度下降 / 正则化', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/8.md' },
+  { icon: '📊', title: '逻辑回归', sub: 'Sigmoid / 交叉熵损失 / 多分类', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/5.md' },
+  { icon: '🌳', title: '决策树', sub: 'ID3 / C4.5 / CART / 信息增益 / 基尼系数', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/3.md' },
+  { icon: '🌲', title: '随机森林 / GBDT / XGBoost', sub: 'Bagging / Boosting / 集成学习', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/7.md' },
+  { icon: '📍', title: 'KNN 近邻算法', sub: '距离度量 / K 值选择 / KD 树', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/2.md' },
+  { icon: '🎯', title: 'SVM 支持向量机', sub: '核函数 / 软间隔 / SMO 算法', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/6.md' },
+  { icon: '🎲', title: '朴素贝叶斯', sub: '条件独立 / 拉普拉斯平滑 / 文本分类', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/4.md' },
+  { icon: '📦', title: 'K-Means 聚类', sub: '肘部法则 / 轮廓系数 / K-Means++', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/10.md' },
+  { icon: '📉', title: 'PCA 降维', sub: '特征值分解 / 方差贡献率 / 核 PCA', link: 'https://github.com/apachecn/AiLearning/blob/master/docs/ml/13.md' },
+  { icon: '🧠', title: '神经网络基础', sub: '前向传播 / 反向传播 / 激活函数 / 梯度消失', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '🖼️', title: 'CNN 卷积神经网络', sub: '卷积层 / 池化层 / ResNet / VGG', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '📝', title: 'RNN / LSTM / Transformer', sub: '序列建模 / 注意力机制 / Self-Attention', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '🤖', title: 'BERT / GPT / LLM', sub: '预训练 / 微调 / Prompt Engineering / RAG', link: 'https://github.com/fighting41love/funnlp' },
+  { icon: '🏷️', title: '特征工程', sub: '缺失值处理 / 编码 / 特征选择 / 特征交叉', link: 'https://github.com/apachecn/AiLearning' },
+  { icon: '📏', title: '模型评估', sub: 'AUC / F1 / 交叉验证 / 混淆矩阵 / ROC', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '⚖️', title: '过拟合与正则化', sub: 'L1/L2 / Dropout / Early Stopping / 数据增强', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '⚙️', title: '优化算法', sub: 'SGD / Adam / 学习率调度 / 梯度裁剪', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+  { icon: '🔍', title: '损失函数', sub: 'MSE / 交叉熵 / Hinge Loss / Focal Loss', link: 'https://github.com/amusi/Deep-Learning-Interview-Book' },
+];
+
+const MASTERY_LABELS = ['未开始', '了解', '熟悉', '掌握'];
+const MASTERY_CLASSES = ['mastery-0', 'mastery-1', 'mastery-2', 'mastery-3'];
+
+function renderMLTopics() {
+  const container = document.getElementById('ml-knowledge-tree');
+  container.innerHTML = ML_TOPICS.map((t, i) => {
+    const mastery = getMastery(i);
+    return `<div class="k-item">
+      <span class="icon">${t.icon}</span>
+      <div class="info">
+        <div class="title"><a href="${t.link}" target="_blank">${t.title}</a></div>
+        <div class="sub">${t.sub}</div>
+      </div>
+      <span class="mastery ${MASTERY_CLASSES[mastery]}" onclick="cycleMastery(${i})" title="点击切换掌握度">${MASTERY_LABELS[mastery]}</span>
+    </div>`;
+  }).join('');
+}
+
+function getMastery(idx) {
+  const data = JSON.parse(localStorage.getItem('ml-mastery') || '{}');
+  return data[idx] || 0;
+}
+
+function cycleMastery(idx) {
+  const data = JSON.parse(localStorage.getItem('ml-mastery') || '{}');
+  data[idx] = ((data[idx] || 0) + 1) % 4;
+  localStorage.setItem('ml-mastery', JSON.stringify(data));
+  renderMLTopics();
+  updateStats();
+}
+
+// ==================== SQL 精选 30 题 ====================
+const SQL_PROBLEMS = [
+  { id: 175, name: 'Combine Two Tables', diff: 'easy', tag: 'LEFT JOIN', link: 'https://leetcode.cn/problems/combine-two-tables/' },
+  { id: 176, name: 'Second Highest Salary', diff: 'medium', tag: '子查询', link: 'https://leetcode.cn/problems/second-highest-salary/' },
+  { id: 177, name: 'Nth Highest Salary', diff: 'medium', tag: 'LIMIT/OFFSET', link: 'https://leetcode.cn/problems/nth-highest-salary/' },
+  { id: 178, name: 'Rank Scores', diff: 'medium', tag: '窗口函数', link: 'https://leetcode.cn/problems/rank-scores/' },
+  { id: 180, name: 'Consecutive Numbers', diff: 'medium', tag: '窗口函数', link: 'https://leetcode.cn/problems/consecutive-numbers/' },
+  { id: 181, name: 'Employees Earning More', diff: 'easy', tag: '自连接', link: 'https://leetcode.cn/problems/employees-earning-more-than-their-managers/' },
+  { id: 182, name: 'Duplicate Emails', diff: 'easy', tag: 'GROUP BY', link: 'https://leetcode.cn/problems/duplicate-emails/' },
+  { id: 183, name: 'Customers Who Never Order', diff: 'easy', tag: 'NOT IN/LEFT JOIN', link: 'https://leetcode.cn/problems/customers-who-never-order/' },
+  { id: 184, name: 'Department Highest Salary', diff: 'medium', tag: '子查询+JOIN', link: 'https://leetcode.cn/problems/department-highest-salary/' },
+  { id: 185, name: 'Department Top Three Salaries', diff: 'hard', tag: '窗口函数', link: 'https://leetcode.cn/problems/department-top-three-salaries/' },
+  { id: 196, name: 'Delete Duplicate Emails', diff: 'easy', tag: 'DELETE+自连接', link: 'https://leetcode.cn/problems/delete-duplicate-emails/' },
+  { id: 197, name: 'Rising Temperature', diff: 'easy', tag: 'DATEDIFF', link: 'https://leetcode.cn/problems/rising-temperature/' },
+  { id: 262, name: 'Trips and Users', diff: 'hard', tag: '多表JOIN', link: 'https://leetcode.cn/problems/trips-and-users/' },
+  { id: 511, name: 'Game Play Analysis I', diff: 'easy', tag: 'MIN+GROUP BY', link: 'https://leetcode.cn/problems/game-play-analysis-i/' },
+  { id: 550, name: 'Game Play Analysis IV', diff: 'medium', tag: '子查询+JOIN', link: 'https://leetcode.cn/problems/game-play-analysis-iv/' },
+  { id: 570, name: 'Managers with >= 5 Reports', diff: 'medium', tag: 'GROUP BY+HAVING', link: 'https://leetcode.cn/problems/managers-with-at-least-5-direct-reports/' },
+  { id: 584, name: 'Find Customer Referee', diff: 'easy', tag: 'WHERE+OR', link: 'https://leetcode.cn/problems/find-customer-referee/' },
+  { id: 585, name: 'Investments in 2016', diff: 'medium', tag: '子查询', link: 'https://leetcode.cn/problems/investments-in-2016/' },
+  { id: 595, name: 'Big Countries', diff: 'easy', tag: 'WHERE', link: 'https://leetcode.cn/problems/big-countries/' },
+  { id: 596, name: 'Classes More Than 5 Students', diff: 'easy', tag: 'GROUP BY+HAVING', link: 'https://leetcode.cn/problems/classes-more-than-5-students/' },
+  { id: 601, name: 'Human Traffic of Stadium', diff: 'hard', tag: '窗口函数', link: 'https://leetcode.cn/problems/human-traffic-of-stadium/' },
+  { id: 602, name: 'Friend Requests II', diff: 'medium', tag: 'UNION+GROUP BY', link: 'https://leetcode.cn/problems/friend-requests-ii-who-has-the-most-friends/' },
+  { id: 608, name: 'Tree Node', diff: 'medium', tag: 'CASE WHEN', link: 'https://leetcode.cn/problems/tree-node/' },
+  { id: 626, name: 'Exchange Seats', diff: 'medium', tag: 'CASE WHEN+窗口', link: 'https://leetcode.cn/problems/exchange-seats/' },
+  { id: 1045, name: 'Customers Who Bought All', diff: 'medium', tag: 'GROUP BY+HAVING', link: 'https://leetcode.cn/problems/customers-who-bought-all-products/' },
+  { id: 1050, name: 'Actors and Directors', diff: 'easy', tag: 'GROUP BY+HAVING', link: 'https://leetcode.cn/problems/actors-and-directors-who-cooperated-at-least-three-times/' },
+  { id: 1068, name: 'Product Sales Analysis I', diff: 'easy', tag: 'JOIN', link: 'https://leetcode.cn/problems/product-sales-analysis-i/' },
+  { id: 1070, name: 'Product Sales Analysis III', diff: 'medium', tag: '子查询', link: 'https://leetcode.cn/problems/product-sales-analysis-iii/' },
+  { id: 1075, name: 'Project Employees I', diff: 'easy', tag: 'JOIN+AVG', link: 'https://leetcode.cn/problems/project-employees-i/' },
+  { id: 1148, name: 'Article Views I', diff: 'easy', tag: 'WHERE+DISTINCT', link: 'https://leetcode.cn/problems/article-views-i/' },
+];
+
+function renderSQLProblems() {
+  const tbody = document.getElementById('sql-problem-list');
+  tbody.innerHTML = SQL_PROBLEMS.map(p => {
+    const diffClass = p.diff === 'easy' ? 'diff-easy' : p.diff === 'medium' ? 'diff-medium' : 'diff-hard';
+    const diffLabel = p.diff === 'easy' ? 'Easy' : p.diff === 'medium' ? 'Medium' : 'Hard';
+    return `<tr>
+      <td>${p.id}</td>
+      <td><a href="${p.link}" target="_blank">${p.id}</a></td>
+      <td><a href="${p.link}" target="_blank">${p.name}</a></td>
+      <td class="${diffClass}">${diffLabel}</td>
+      <td><span class="tag">${p.tag}</span></td>
+      <td class="check-done" id="sql-status-${p.id}">⬜</td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== 统计 ====================
+async function updateStats() {
+  const dailyData = await DataStore.get('daily-check');
+
+  let lcDone = 0, mlDone = 0, sqlDone = 0;
+  Object.values(dailyData).forEach(day => {
+    if (day['core-lc'] && day['core-lc'].done) lcDone++;
+    if (day['core-ml'] && day['core-ml'].done) mlDone++;
+    if (day['core-sqlcpp'] && day['core-sqlcpp'].done) sqlDone++;
+  });
+
+  document.getElementById('stat-lc').textContent = lcDone;
+  document.getElementById('stat-ml').textContent = mlDone;
+  document.getElementById('stat-sql').textContent = sqlDone;
+
+  const totalDays = Object.keys(dailyData).length;
+  document.getElementById('stat-total').textContent = totalDays;
+}
+
+// ==================== 随机一题 ====================
+function randomLCProblem() {
+  const p = LC_PROBLEMS[Math.floor(Math.random() * LC_PROBLEMS.length)];
+  window.open(p.link, '_blank');
+}
+
+function randomSQLProblem() {
+  const p = SQL_PROBLEMS[Math.floor(Math.random() * SQL_PROBLEMS.length)];
+  window.open(p.link, '_blank');
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  renderLCProblems();
+  renderMLTopics();
+  renderSQLProblems();
+  updateStats();
+
+  // hash 路由
+  const hash = location.hash.replace('#', '');
+  if (hash.startsWith('tab-')) {
+    const name = hash.replace('tab-', '');
+    if (['leetcode', 'ml', 'sql', 'all'].includes(name)) {
+      switchTab(name, false);
+    }
+  }
+});
+</script>
+</body>
+</html>

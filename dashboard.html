@@ -3,167 +3,544 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>求职备战总览</title>
+<title>求职备战工作台</title>
 <style>
-  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; }
+  :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --sub:#94a3b8; --done:#4ade80; --warn:#fbbf24; --deadline:#f87171; --border:#334155; --accent:#38bdf8; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px; max-width:900px; margin:0 auto; }
-  h1 { font-size:1.8em; color:#fff; margin-bottom:4px; }
-  .subtitle { color:var(--sub); margin-bottom:24px; font-size:0.9em; }
-  .section { background:var(--card); border-radius:12px; padding:24px; margin-bottom:20px; border:1px solid var(--border); }
-  .section h2 { font-size:1.1em; margin-bottom:16px; }
-  table { width:100%; border-collapse:collapse; font-size:0.9em; }
-  th, td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--border); }
-  th { color:var(--sub); font-weight:600; font-size:0.8em; text-transform:uppercase; letter-spacing:0.05em; }
-  .bar-cell { width:120px; }
-  .bar { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
-  .bar-fill { height:100%; border-radius:4px; transition:width .5s; }
-  .pct { font-size:0.85em; color:var(--sub); margin-left:8px; }
-  .total-row td { font-weight:700; border-top:2px solid var(--border); }
-  .milestone { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.9em; }
-  .milestone:last-child { border-bottom:none; }
-  .ms-date { font-size:0.8em; color:var(--sub); min-width:80px; }
-  .ms-desc { flex:1; }
-  .ms-status { font-size:0.8em; padding:2px 8px; border-radius:10px; }
-  .ms-status.done { background:var(--done); color:#000; }
-  .ms-status.pending { background:var(--border); color:var(--sub); }
-  .ms-status.soon { background:var(--warn); color:#000; }
-  .note { background:#1a2332; border-left:3px solid var(--warn); padding:10px 14px; border-radius:0 8px 8px 0; margin-top:12px; font-size:0.85em; color:var(--warn); }
-  .colors { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
-  .colors span { display:flex; align-items:center; gap:4px; font-size:0.8em; color:var(--sub); }
-  .colors .dot { width:10px; height:10px; border-radius:2px; display:inline-block; }
-  @media (max-width:600px) { body { padding:12px; } .section { padding:14px; } }
+  body { font-family:'Segoe UI','PingFang SC',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh; }
+
+  /* 顶部导航 */
+  .top-nav {
+    background: var(--card);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-nav h1 { font-size: 1.3em; color: #fff; }
+  .nav-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .nav-right a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9em;
+  }
+  .nav-right a:hover { text-decoration: underline; }
+  .nav-ext {
+    background: linear-gradient(135deg, #f87171, #fb923c);
+    color: #fff !important;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.85em;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .nav-ext:hover { opacity: 0.85; text-decoration: none !important; }
+  .server-status {
+    font-size: 0.8em;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+  .server-online { background: var(--done); color: #000; }
+  .server-offline { background: var(--warn); color: #000; }
+
+  /* 主布局 */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr 280px;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* 面板通用 */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .card h2 {
+    font-size: 1em;
+    margin-bottom: 12px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 统计卡片 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .stat-card {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.8em;
+    color: var(--sub);
+  }
+
+  /* 快速导航 */
+  .nav-scroll {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: background 0.2s;
+  }
+  .nav-item:hover { background: #334155; }
+  .nav-icon { font-size: 1.2em; }
+  .nav-label { flex: 1; }
+  .nav-arrow { color: #64748b; }
+  .nav-divider { border-top: 1px solid var(--border); margin: 8px 0; }
+
+  /* CLI 工具预览卡片 */
+  .nav-tool-group { position: relative; }
+  .tool-preview {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    margin: 4px 0 8px 0;
+    overflow: hidden;
+    animation: previewIn 0.2s ease;
+  }
+  @keyframes previewIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .tool-preview-inner { padding: 12px 14px; }
+  .tool-preview-header { font-size: 0.9em; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .tool-preview-desc { font-size: 0.8em; color: var(--sub); margin-bottom: 10px; line-height: 1.5; }
+  .tool-preview-commands { margin-bottom: 10px; }
+  .cmd-label { font-size: 0.7em; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cmd-row { display: flex; align-items: center; gap: 8px; background: #0a0f1a; border-radius: 6px; padding: 8px 10px; margin-bottom: 4px; }
+  .cmd-row code { font-size: 0.78em; color: var(--accent); flex: 1; word-break: break-all; }
+  .cmd-copy-btn {
+    background: var(--border);
+    border: none;
+    border-radius: 4px;
+    padding: 3px 8px;
+    color: var(--sub);
+    cursor: pointer;
+    font-size: 0.75em;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .cmd-copy-btn:hover { background: var(--accent); color: #000; }
+  .tool-preview-links { border-top: 1px solid var(--border); padding-top: 8px; }
+  .tool-preview-links a { color: var(--accent); text-decoration: none; font-size: 0.82em; }
+  .tool-preview-links a:hover { text-decoration: underline; }
+
+  /* 响应式 */
+  @media (max-width: 1200px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .main-layout { padding: 12px; gap: 12px; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<h1>📊 求职备战总览</h1>
-<p class="subtitle">跨月进度聚合。数据来自各月度计划页面的 localStorage。</p>
-
-<div class="note">⚠️ 此页面读取各月度计划的 localStorage 数据。如果某月从未打开过，进度将显示为 0。请确保各月度 HTML 页面至少打开过一次。</div>
-
-<div class="section">
-  <h2>📈 各月完成度</h2>
-  <div class="colors">
-    <span><span class="dot" style="background:#38bdf8;"></span> 5月</span>
-    <span><span class="dot" style="background:#34d399;"></span> 6月</span>
-    <span><span class="dot" style="background:#a78bfa;"></span> 7月</span>
-    <span><span class="dot" style="background:#f472b6;"></span> 8月</span>
-    <span><span class="dot" style="background:#fb923c;"></span> 9-10月</span>
-    <span><span class="dot" style="background:#60a5fa;"></span> 11-12月</span>
-    <span><span class="dot" style="background:#2dd4bf;"></span> 1-3月</span>
-    <span><span class="dot" style="background:#818cf8;"></span> 4-6月</span>
+<!-- 顶部导航 -->
+<nav class="top-nav">
+  <h1>📊 求职备战工作台</h1>
+  <div class="nav-right">
+    <a href="https://aihot.virxact.com/" target="_blank" class="nav-ext" title="AI热榜">🔥 AI热榜</a>
+    <a href="daily_checklist.html">每日打卡</a>
+    <span class="server-status" id="server-status">检查中...</span>
   </div>
-  <table>
-    <thead><tr><th>月份</th><th>阶段</th><th class="bar-cell">进度</th><th>已完成/总计</th></tr></thead>
-    <tbody id="month-rows"></tbody>
-    <tr class="total-row"><td colspan="2">总计</td><td><div class="bar"><div class="bar-fill" id="total-bar" style="width:0%;background:var(--done);"></div></div></td><td id="total-text">—</td></tr>
-  </table>
+</nav>
+
+<!-- 主布局 -->
+<div class="main-layout">
+
+  <!-- 左侧：待办事项 -->
+  <div class="panel">
+    <div class="card">
+      <h2>📝 待办事项</h2>
+      <div id="todo-container"></div>
+    </div>
+  </div>
+
+  <!-- 中间：统计 + 日历 -->
+  <div class="panel">
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-streak">0</div>
+        <div class="stat-label">本月打卡</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">总完成任务</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-today">0/0</div>
+        <div class="stat-label">今日完成</div>
+      </div>
+      <div class="stat-card" id="plan-progress-card">
+        <div class="stat-num" id="stat-plan">-</div>
+        <div class="stat-label">本月计划</div>
+      </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="card">
+      <div class="widget-toolbar" id="widget-toolbar"></div>
+    </div>
+
+    <!-- 日历 -->
+    <div class="card" id="calendar-container"></div>
+  </div>
+
+  <!-- 右侧：导航 -->
+  <div class="panel">
+    <div class="card">
+      <h2>🔗 快速导航</h2>
+      <div class="nav-scroll">
+        <a href="daily_checklist.html" class="nav-item">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">每日打卡</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="resources/interview_review_card.html" class="nav-item">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">面试复盘卡</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="resources/learning_hub.html" class="nav-item">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">学习资源中心</span>
+          <span class="nav-arrow">→</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a href="2026-05-May/plan.html" class="nav-item">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">5月计划</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2026-06-June/plan.html" class="nav-item">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">6月计划</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2026-07-July/plan.html" class="nav-item">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">7月计划</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2026-08-August/plan.html" class="nav-item">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">8月计划</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2026-09-Oct-Recruitment/plan.html" class="nav-item">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">9-10月 秋招实战</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2026-11-Dec/plan.html" class="nav-item">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">11-12月 收割决策</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2027-01-Mar-Spring/plan.html" class="nav-item">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">1-3月 春招备战</span>
+          <span class="nav-arrow">→</span>
+        </a>
+        <a href="2027-04-06-Graduation/plan.html" class="nav-item">
+          <span class="nav-icon">🎓</span>
+          <span class="nav-label">4-6月 毕业入职</span>
+          <span class="nav-arrow">→</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-tool-group">
+          <a href="#" class="nav-item" onclick="toggleToolPreview(event, 'leetcode')">
+            <span class="nav-icon">💻</span>
+            <span class="nav-label">LeetCode练习</span>
+            <span class="nav-arrow">→</span>
+          </a>
+          <div class="tool-preview" id="preview-leetcode">
+            <div class="tool-preview-inner">
+              <div class="tool-preview-header">💻 LeetCode 本地练习</div>
+              <div class="tool-preview-desc">内置快排/归并/二分等模板，支持 LeetCode 风格测试用例，计时完成每题。</div>
+              <div class="tool-preview-commands">
+                <div class="cmd-label">运行命令</div>
+                <div class="cmd-row"><code>python resources/leetcode_practice.py</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/leetcode_practice.py')">📋</button></div>
+              </div>
+              <div class="tool-preview-links">
+                <a href="resources/learning_hub.html#tab-leetcode" target="_blank">📚 刷题资源 + 精选50题 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-tool-group">
+          <a href="#" class="nav-item" onclick="toggleToolPreview(event, 'mlqa')">
+            <span class="nav-icon">🤖</span>
+            <span class="nav-label">ML面试自测</span>
+            <span class="nav-arrow">→</span>
+          </a>
+          <div class="tool-preview" id="preview-mlqa">
+            <div class="tool-preview-inner">
+              <div class="tool-preview-header">🤖 ML 面试自测</div>
+              <div class="tool-preview-desc">随机抽取 3 道 ML 面试题，模拟口语回答后查看参考要点，自评 0-3 分。</div>
+              <div class="tool-preview-commands">
+                <div class="cmd-label">运行命令</div>
+                <div class="cmd-row"><code>python resources/ml_interview_qa.py</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/ml_interview_qa.py')">📋</button></div>
+                <div class="cmd-label" style="margin-top:4px;">按分类练习</div>
+                <div class="cmd-row"><code>python resources/ml_interview_qa.py -c 特征工程</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/ml_interview_qa.py -c 特征工程')">📋</button></div>
+              </div>
+              <div class="tool-preview-links">
+                <a href="resources/learning_hub.html#tab-ml" target="_blank">📚 ML 知识点清单 + 学习资源 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-tool-group">
+          <a href="#" class="nav-item" onclick="toggleToolPreview(event, 'cpp')">
+            <span class="nav-icon">📘</span>
+            <span class="nav-label">C++学习指南</span>
+            <span class="nav-arrow">→</span>
+          </a>
+          <div class="tool-preview" id="preview-cpp">
+            <div class="tool-preview-inner">
+              <div class="tool-preview-header">📘 C++ 学习指南</div>
+              <div class="tool-preview-desc">面向 Python 使用者的 C++ 面试向路线图，分阶段学习大纲 + 速查表。</div>
+              <div class="tool-preview-commands">
+                <div class="cmd-label">运行命令</div>
+                <div class="cmd-row"><code>python resources/cpp_learning_guide.py</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/cpp_learning_guide.py')">📋</button></div>
+                <div class="cmd-label" style="margin-top:4px;">速查表</div>
+                <div class="cmd-row"><code>python resources/cpp_learning_guide.py cheat</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/cpp_learning_guide.py cheat')">📋</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-tool-group">
+          <a href="#" class="nav-item" onclick="toggleToolPreview(event, 'jobtracker')">
+            <span class="nav-icon">📮</span>
+            <span class="nav-label">投递追踪CLI</span>
+            <span class="nav-arrow">→</span>
+          </a>
+          <div class="tool-preview" id="preview-jobtracker">
+            <div class="tool-preview-inner">
+              <div class="tool-preview-header">📮 投递追踪 CLI</div>
+              <div class="tool-preview-desc">CSV-based 投递状态管理，记录公司/岗位/进度/面试复盘链接，支持交互式更新。</div>
+              <div class="tool-preview-commands">
+                <div class="cmd-label">运行命令</div>
+                <div class="cmd-row"><code>python resources/job_tracker.py</code><button class="cmd-copy-btn" onclick="copyCmd(event, 'python resources/job_tracker.py')">📋</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
-<div class="section">
-  <h2>🎯 关键里程碑追踪</h2>
-  <div id="milestones"></div>
-</div>
-
-<div class="section">
-  <h2>🔗 快速导航</h2>
-  <table>
-    <thead><tr><th>月份</th><th>计划页面</th><th>配套资源</th></tr></thead>
-    <tbody>
-      <tr><td>5月</td><td><a href="2026-05-May/plan.html" style="color:#38bdf8;">2026-05-May/plan.html</a></td><td>leetcode_practice.py</td></tr>
-      <tr><td>6月</td><td><a href="2026-06-June/plan.html" style="color:#34d399;">2026-06-June/plan.html</a></td><td>cpp_learning_guide.py</td></tr>
-      <tr><td>7月</td><td><a href="2026-07-July/plan.html" style="color:#a78bfa;">2026-07-July/plan.html</a></td><td>ml_interview_qa.py</td></tr>
-      <tr><td>8月</td><td><a href="2026-08-August/plan.html" style="color:#f472b6;">2026-08-August/plan.html</a></td><td>job_tracker.py</td></tr>
-      <tr><td>9-10月</td><td><a href="2026-09-Oct-Recruitment/plan.html" style="color:#fb923c;">2026-09-Oct-Recruitment/plan.html</a></td><td>interview_review_card.html</td></tr>
-      <tr><td>11-12月</td><td><a href="2026-11-Dec/plan.html" style="color:#60a5fa;">2026-11-Dec/plan.html</a></td><td>—</td></tr>
-      <tr><td>2027.1-3月</td><td><a href="2027-01-Mar-Spring/plan.html" style="color:#2dd4bf;">2027-01-Mar-Spring/plan.html</a></td><td>—</td></tr>
-      <tr><td>2027.4-6月</td><td><a href="2027-04-06-Graduation/plan.html" style="color:#818cf8;">2027-04-06-Graduation/plan.html</a></td><td>—</td></tr>
-    </tbody>
-  </table>
-</div>
-
+<script src="data.js"></script>
+<script src="widgets.js"></script>
 <script>
-const MONTHS = [
-  { key:'plan-2026-05',      label:'2026年5月',     stage:'启动月',   color:'#38bdf8', link:'2026-05-May/plan.html' },
-  { key:'plan-2026-06',      label:'2026年6月',     stage:'夯实月',   color:'#34d399', link:'2026-06-June/plan.html' },
-  { key:'plan-2026-07',      label:'2026年7月',     stage:'加速月',   color:'#a78bfa', link:'2026-07-July/plan.html' },
-  { key:'plan-2026-08',      label:'2026年8月',     stage:'冲刺月',   color:'#f472b6', link:'2026-08-August/plan.html' },
-  { key:'plan-2026-09-10',   label:'2026年9-10月',  stage:'秋招实战', color:'#fb923c', link:'2026-09-Oct-Recruitment/plan.html' },
-  { key:'plan-2026-11-12',   label:'2026年11-12月', stage:'收割决策', color:'#60a5fa', link:'2026-11-Dec/plan.html' },
-  { key:'plan-2027-01-03',   label:'2027年1-3月',   stage:'春招收尾', color:'#2dd4bf', link:'2027-01-Mar-Spring/plan.html' },
-  { key:'plan-2027-04-06',   label:'2027年4-6月',   stage:'毕业入职', color:'#818cf8', link:'2027-04-06-Graduation/plan.html' },
-];
+let calendar, todo, journal, tracker, weekly;
 
-const MILESTONES = [
-  { date:'2026-05-17', desc:'简历初稿完成 (v1)',        month:'5月' },
-  { date:'2026-05-24', desc:'简历 v2 + 师兄 review',    month:'5月' },
-  { date:'2026-05-31', desc:'LeetCode 20 题',           month:'5月' },
-  { date:'2026-06-15', desc:'ML 知识骨架思维导图',      month:'6月' },
-  { date:'2026-06-21', desc:'简历 v3（接近终版）',      month:'6月' },
-  { date:'2026-06-30', desc:'LeetCode 40 题 + SQL 20 题', month:'6月' },
-  { date:'2026-07-15', desc:'简历终版 v4 + 公司信息表', month:'7月' },
-  { date:'2026-07-20', desc:'自我介绍（中英文）',       month:'7月' },
-  { date:'2026-07-31', desc:'LeetCode 70 题 + ML 题库', month:'7月' },
-  { date:'2026-08-15', desc:'模拟面试 ≥1 次',           month:'8月' },
-  { date:'2026-08-20', desc:'特征工程专题深度回答',     month:'8月' },
-  { date:'2026-08-31', desc:'LeetCode 100 题',          month:'8月' },
-  { date:'2026-09-01', desc:'秋招网申全面启动',         month:'9-10月' },
-  { date:'2026-10-15', desc:'秋招中期评估（是否调整策略）', month:'9-10月' },
-  { date:'2026-12-15', desc:'签三方决定',               month:'11-12月' },
-  { date:'2027-01-15', desc:'春招策略确定（A/B路线）',  month:'1-3月' },
-  { date:'2027-03-31', desc:'春招底线：≥1 offer',       month:'1-3月' },
-  { date:'2027-05-31', desc:'毕业答辩通过',             month:'4-6月' },
-];
+async function render() {
+  // 检查服务器状态
+  const online = await DataStore.isOnline();
+  const statusEl = document.getElementById('server-status');
+  statusEl.textContent = online ? '服务器在线' : '离线模式';
+  statusEl.className = `server-status ${online ? 'server-online' : 'server-offline'}`;
 
-function loadMonthData(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return { total:0, done:0 };
-    const data = JSON.parse(raw);
-    const vals = Object.values(data);
-    return { total:vals.length, done:vals.filter(v=>v).length };
-  } catch(e) { return { total:0, done:0 }; }
+  // 加载每日数据计算统计
+  const dailyData = await DataStore.get('daily-check');
+  const todayStr = new Date().toISOString().split('T')[0];
+  const todayData = dailyData[todayStr] || {};
+
+  // 今日完成
+  let todayDone = 0;
+  const coreTasks = ['core-lc', 'core-ml', 'core-sqlcpp'];
+  coreTasks.forEach(id => {
+    if (todayData[id] && todayData[id].done) todayDone++;
+  });
+
+  // 本月打卡天数（当月内至少完成1项核心任务的天数）
+  const now = new Date();
+  const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  let streak = 0;
+  Object.entries(dailyData).forEach(([date, day]) => {
+    if (date < monthStart) return;
+    const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
+    if (core.some(v => v && v.done)) {
+      streak++;
+    }
+  });
+
+  // 总完成任务
+  let totalTasks = 0;
+  Object.values(dailyData).forEach(day => {
+    Object.values(day).forEach(task => {
+      if (task && task.done) totalTasks++;
+    });
+  });
+
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-total').textContent = totalTasks;
+  document.getElementById('stat-today').textContent = `${todayDone}/3`;
+
+  // 加载本月计划进度
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const planKey = `plan-${currentMonth}`;
+  const planData = await DataStore.get(planKey);
+  const planValues = Object.values(planData);
+  const planDone = planValues.filter(v => v && v.done).length;
+  const planTotal = planValues.length;
+  document.getElementById('stat-plan').textContent = planTotal > 0 ? `${planDone}/${planTotal}` : '-';
+  if (planTotal > 0) {
+    const pct = Math.round(planDone / planTotal * 100);
+    document.getElementById('plan-progress-card').title = `完成度 ${pct}%`;
+  }
+
+  // 初始化组件
+  calendar = new CalendarWidget('calendar-container');
+  todo = new TodoWidget('todo-container');
+  journal = new JournalWidget();
+  tracker = new ApplicationTracker();
+  weekly = new WeeklySummary();
+
+  // 渲染工具栏
+  document.getElementById('widget-toolbar').innerHTML = `
+    ${journal.getButton()}
+    ${tracker.getButton()}
+    ${weekly.getButton()}
+    <button onclick="exportAllData()" class="journal-btn" title="导出全部数据(JSON)">💾</button>
+  `;
+
+  await calendar.render();
+  await todo.render();
 }
 
-(function render() {
-  // Month rows
-  let html = '';
-  let grandTotal = 0, grandDone = 0;
-  MONTHS.forEach((m, i) => {
-    const d = loadMonthData(m.key);
-    grandTotal += d.total; grandDone += d.done;
-    const pct = d.total > 0 ? Math.round(d.done/d.total*100) : 0;
-    const barColor = pct === 100 ? 'var(--done)' : m.color;
-    html += `<tr>
-      <td><a href="${m.link}" style="color:${m.color};">${m.label}</a></td>
-      <td style="color:var(--sub);">${m.stage}</td>
-      <td><div class="bar"><div class="bar-fill" style="width:${pct}%;background:${barColor};"></div></div></td>
-      <td><span style="color:${m.color};font-weight:600;">${d.done}</span><span class="pct">/ ${d.total}（${pct}%）</span></td>
-    </tr>`;
-  });
-  document.getElementById('month-rows').innerHTML = html;
+// 检查提醒
+async function checkReminders() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+  if (Notification.permission !== 'granted') return;
 
-  const totalPct = grandTotal > 0 ? Math.round(grandDone/grandTotal*100) : 0;
-  document.getElementById('total-bar').style.width = totalPct+'%';
-  document.getElementById('total-text').innerHTML = `<span style="color:var(--done);font-weight:700;">${grandDone}</span><span class="pct">/ ${grandTotal}（${totalPct}%）</span>`;
+  const data = await DataStore.get('todo-list');
+  const todos = data.todos || [];
+  const now = new Date();
 
-  // Milestones
-  let msHtml = '';
-  const today = new Date().toISOString().split('T')[0];
-  MILESTONES.forEach(ms => {
-    let cls = 'pending';
-    if (ms.date < today) cls = 'done';
-    else if (ms.date < new Date(Date.now() + 14*86400000).toISOString().split('T')[0]) cls = 'soon';
-    const label = {done:'✅ 已过', pending:'⏳ 待完成', soon:'🔔 临近'}[cls];
-    msHtml += `<div class="milestone">
-      <span class="ms-date">${ms.date}</span>
-      <span class="ms-desc">${ms.desc} <span style="color:var(--sub);font-size:0.8em;">(${ms.month})</span></span>
-      <span class="ms-status ${cls}">${label}</span>
-    </div>`;
+  todos.forEach(t => {
+    if (t.done || !t.deadline || !t.reminder) return;
+
+    let reminderTime;
+    const deadline = new Date(t.deadline + 'T23:59:59');
+
+    switch (t.reminder) {
+      case 'at-time': reminderTime = deadline; break;
+      case '1h-before': reminderTime = new Date(deadline.getTime() - 60 * 60 * 1000); break;
+      case '1d-before': reminderTime = new Date(deadline.getTime() - 24 * 60 * 60 * 1000); break;
+      case '3d-before': reminderTime = new Date(deadline.getTime() - 3 * 24 * 60 * 60 * 1000); break;
+    }
+
+    if (reminderTime && now >= reminderTime && now <= new Date(reminderTime.getTime() + 5 * 60 * 1000)) {
+      new Notification('任务提醒', {
+        body: t.text + (t.deadline ? ` (截止: ${t.deadline})` : '')
+      });
+    }
   });
-  document.getElementById('milestones').innerHTML = msHtml;
-})();
+}
+
+// 导出所有数据
+async function exportAllData() {
+  const keys = ['daily-check', 'todo-list', 'calendar-events', 'journal', 'applications', 'weekly-summary', 'interview-review-cards', 'custom-categories'];
+  const exportData = {};
+  for (const key of keys) {
+    exportData[key] = await DataStore.get(key);
+  }
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `job-prep-data-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// CLI 工具预览卡片切换
+function toggleToolPreview(event, name) {
+  event.preventDefault();
+  const preview = document.getElementById('preview-' + name);
+  document.querySelectorAll('.tool-preview').forEach(p => {
+    if (p !== preview) p.style.display = 'none';
+  });
+  preview.style.display = preview.style.display === 'block' ? 'none' : 'block';
+}
+
+// 复制命令到剪贴板
+function copyCmd(event, cmd) {
+  event.stopPropagation();
+  navigator.clipboard.writeText(cmd).then(() => {
+    const btn = event.target.closest('.cmd-copy-btn');
+    btn.textContent = '✓';
+    setTimeout(() => { btn.textContent = '📋'; }, 1500);
+  });
+}
+
+// 点击其他地方关闭预览卡片
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-tool-group')) {
+    document.querySelectorAll('.tool-preview').forEach(p => p.style.display = 'none');
+  }
+});
+
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  render();
+  setInterval(checkReminders, 60000);
+  checkReminders();
+});
 </script>
 </body>
 </html>

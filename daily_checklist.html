@@ -13,11 +13,15 @@
   .date-header { font-size:1.1em; color:var(--accent); margin-bottom:16px; font-weight:600; }
   .section { background:var(--card); border-radius:12px; padding:20px; margin-bottom:16px; border:1px solid var(--border); }
   .section h2 { font-size:1em; margin-bottom:12px; color:var(--accent); }
-  .task { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .task { display:flex; align-items:flex-start; gap:10px; padding:10px; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.2s; }
   .task:last-child { border-bottom:none; }
+  .task:hover { background:rgba(56,189,248,0.05); }
   .task input[type="checkbox"] { margin-top:3px; width:18px; height:18px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
   .task .content { flex:1; font-size:0.95em; }
+  .task .task-label { font-weight:500; }
   .task .desc { font-size:0.82em; color:var(--sub); margin-top:2px; }
+  .task .note-preview { font-size:0.8em; color:var(--accent); margin-top:4px; display:flex; align-items:center; gap:4px; }
+  .task .file-count { font-size:0.75em; background:var(--border); padding:2px 6px; border-radius:4px; color:var(--sub); }
   .task.completed .task-label { text-decoration:line-through; color:var(--sub); }
   .streak-box { background:var(--card); border-radius:12px; padding:16px; margin-bottom:20px; border:1px solid var(--accent); text-align:center; }
   .streak-num { font-size:2.5em; font-weight:700; color:var(--accent); }
@@ -29,74 +33,234 @@
   .day-dot { aspect-ratio:1; border-radius:4px; }
   .day-dot.done { background:var(--done); }
   .day-dot.miss { background:var(--border); }
+  .day-dot.today { border:2px solid var(--accent); }
+  .nav-links { display:flex; gap:12px; margin-bottom:20px; }
+  .nav-links a { color:var(--accent); text-decoration:none; font-size:0.9em; }
+  .nav-links a:hover { text-decoration:underline; }
+  .resource-link { color:var(--accent); text-decoration:none; font-size:0.75em; margin-left:2px; opacity:0.6; transition:opacity 0.2s; }
+  .resource-link:hover { opacity:1; }
+  .yesterday-summary { background:var(--card); border-radius:12px; padding:12px 16px; margin-bottom:16px; border:1px solid var(--border); font-size:0.9em; color:var(--sub); }
+  .yesterday-summary strong { color:var(--accent); }
+  .click-hint { font-size:0.75em; color:var(--sub); text-align:center; margin-top:8px; }
   @media (max-width:500px) { body { padding:12px; } .section { padding:14px; } }
 </style>
 </head>
 <body>
 
+<div class="nav-links">
+  <a href="dashboard.html">← 返回总览</a>
+  <a href="#" onclick="showHistory()">查看历史</a>
+</div>
+
 <h1>📋 每日最低剂量</h1>
-<p class="subtitle">无论多忙，每天至少完成 3 项核心任务。连续打卡保持手感。</p>
+<p class="subtitle">点击任务可添加备注和附件。每天至少完成 3 项核心任务。</p>
 
 <div class="streak-box">
   <div class="streak-num" id="streak-num">0</div>
-  <div class="streak-label">连续打卡天数</div>
+  <div class="streak-label">本月打卡天数</div>
   <div class="week-summary" id="week-dots"></div>
 </div>
+
+<div class="yesterday-summary" id="yesterday-summary"></div>
 
 <div class="section" id="sec-core">
   <h2>🔥 核心三项（每天必做）</h2>
   <div class="note">这三项是底线。如果当天有其他安排（上课/实验/论文），至少保证这三项完成。</div>
-  <div class="task" data-id="core-lc"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">LeetCode 1 题</span><div class="desc">计时完成，不会的看题解后独立重写一遍</div></div></div>
-  <div class="task" data-id="core-ml"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">ML 知识点复习 1 个</span><div class="desc">从 ml_interview_qa.py 题库中选 1 题，口语回答</div></div></div>
-  <div class="task" data-id="core-sqlcpp"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">SQL 或 C++ 二选一</span><div class="desc">前期 SQL 为主（6月前），后期 C++ 为主（7月起）</div></div></div>
+  <div class="task" data-id="core-lc" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">LeetCode 1 题 <a href="resources/learning_hub.html#tab-leetcode" target="_blank" title="刷题资源" class="resource-link">🔗</a></span>
+      <div class="desc">计时完成，不会的看题解后独立重写一遍</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
+  <div class="task" data-id="core-ml" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">ML 知识点复习 1 个 <a href="resources/learning_hub.html#tab-ml" target="_blank" title="ML学习资源" class="resource-link">🔗</a></span>
+      <div class="desc">从 ml_interview_qa.py 题库中选 1 题，口语回答</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
+  <div class="task" data-id="core-sqlcpp" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">SQL 或 C++ 二选一 <a href="resources/learning_hub.html#tab-sql" target="_blank" title="SQL学习资源" class="resource-link">🔗</a></span>
+      <div class="desc">前期 SQL 为主（6月前），后期 C++ 为主（7月起）</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
 </div>
 
 <div class="section" id="sec-extra">
   <h2>📎 加分项（选做）</h2>
-  <div class="task" data-id="extra-industry"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">浏览 AI 行业资讯 ≥10 分钟</span><div class="desc">机器之心 / 量子位 / Papers with Code</div></div></div>
-  <div class="task" data-id="extra-git"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">Git commit 一次</span><div class="desc">当天写的代码/笔记及时提交</div></div></div>
-  <div class="task" data-id="extra-paper"><input type="checkbox" onchange="saveDay()"><div class="content"><span class="task-label">论文推进 ≥30 分钟</span><div class="desc">阅读文献 / 写论文 / 做实验</div></div></div>
+  <div class="task" data-id="extra-industry" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">浏览 AI 行业资讯 ≥10 分钟</span>
+      <div class="desc">机器之心 / 量子位 / Papers with Code</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
+  <div class="task" data-id="extra-git" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">Git commit 一次</span>
+      <div class="desc">当天写的代码/笔记及时提交</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
+  <div class="task" data-id="extra-paper" onclick="handleTaskClick(event, this)">
+    <input type="checkbox" title="完成状态" onchange="handleCheckbox(this)" onclick="event.stopPropagation()">
+    <div class="content">
+      <span class="task-label">论文推进 ≥30 分钟</span>
+      <div class="desc">阅读文献 / 写论文 / 做实验</div>
+      <div class="note-preview"></div>
+    </div>
+  </div>
 </div>
 
 <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
 <p style="text-align:right;font-size:0.85em;color:var(--sub);margin-top:6px;" id="progress-text">0/6 已完成</p>
 
+<p class="click-hint">💡 点击任务行可添加备注和附件</p>
+
+<script src="data.js"></script>
 <script>
-const STREAK_KEY = 'daily-streak';
-const CHECK_KEY = 'daily-check';
+const DATA_KEY = 'daily-check';
 
-function today() { return new Date().toISOString().split('T')[0]; }
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
 
-function saveDay() {
-  const checks = {};
+function handleCheckbox(checkbox) {
+  const task = checkbox.closest('.task');
+  saveDay();
+}
+
+function handleTaskClick(event, taskEl) {
+  // 如果点击的是checkbox，不打开详情
+  if (event.target.type === 'checkbox') return;
+  const taskId = taskEl.dataset.id;
+  const label = taskEl.querySelector('.task-label').textContent;
+  const desc = taskEl.querySelector('.desc')?.textContent || '';
+  showTaskDetail(taskId, label, DATA_KEY, today(), desc);
+}
+
+// 任务更新后的回调
+function onTaskUpdated(task) {
+  // 刷新页面状态
+  loadDay();
+}
+
+async function saveDay() {
+  const data = await DataStore.get(DATA_KEY);
+  const dateStr = today();
+
+  if (!data[dateStr]) {
+    data[dateStr] = {};
+  }
+
   document.querySelectorAll('.task').forEach(el => {
     const cb = el.querySelector('input[type="checkbox"]');
-    checks[el.dataset.id] = cb.checked;
-    if (cb.checked) el.classList.add('completed'); else el.classList.remove('completed');
+    const taskId = el.dataset.id;
+
+    if (!data[dateStr][taskId]) {
+      data[dateStr][taskId] = {};
+    }
+    data[dateStr][taskId].done = cb.checked;
+
+    if (cb.checked) {
+      el.classList.add('completed');
+    } else {
+      el.classList.remove('completed');
+    }
   });
 
-  const data = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
-  data[today()] = checks;
-  localStorage.setItem(CHECK_KEY, JSON.stringify(data));
+  await DataStore.set(DATA_KEY, data);
+  updateStreak(data);
+  updateProgress();
+  updateNotePreviews(data);
+}
+
+async function loadDay() {
+  const data = await DataStore.get(DATA_KEY);
+  const dateStr = today();
+  const dayData = data[dateStr] || {};
+
+  document.querySelectorAll('.task').forEach(el => {
+    const cb = el.querySelector('input[type="checkbox"]');
+    const taskId = el.dataset.id;
+    const taskData = dayData[taskId] || {};
+
+    cb.checked = taskData.done || false;
+    if (cb.checked) {
+      el.classList.add('completed');
+    } else {
+      el.classList.remove('completed');
+    }
+  });
 
   updateStreak(data);
-  updateProgress(checks);
+  updateProgress();
+  updateNotePreviews(data);
+  updateYesterdaySummary(data);
+}
+
+function updateYesterdaySummary(data) {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().split('T')[0];
+  const dayData = data[yesterdayStr] || {};
+
+  const coreDone = ['core-lc', 'core-ml', 'core-sqlcpp'].filter(id => dayData[id]?.done).length;
+  const extraDone = ['extra-industry', 'extra-git', 'extra-paper'].filter(id => dayData[id]?.done).length;
+
+  const el = document.getElementById('yesterday-summary');
+  if (coreDone === 0 && extraDone === 0) {
+    el.innerHTML = '📅 昨日（' + yesterdayStr + '）未打卡 — 今天加油！';
+  } else {
+    let parts = ['📅 昨日（' + yesterdayStr + '）'];
+    parts.push('核心 <strong>' + coreDone + '/3</strong>');
+    if (extraDone > 0) parts.push('加分 <strong>' + extraDone + '/3</strong>');
+    el.innerHTML = parts.join(' | ');
+  }
+}
+
+function updateNotePreviews(data) {
+  const dateStr = today();
+  const dayData = data[dateStr] || {};
+
+  document.querySelectorAll('.task').forEach(el => {
+    const taskId = el.dataset.id;
+    const taskData = dayData[taskId] || {};
+    const preview = el.querySelector('.note-preview');
+
+    let html = '';
+    if (taskData.note) {
+      const shortNote = taskData.note.length > 30 ? taskData.note.substring(0, 30) + '...' : taskData.note;
+      html += `<span>📝 ${shortNote}</span>`;
+    }
+    if (taskData.files && taskData.files.length > 0) {
+      html += `<span class="file-count">📎 ${taskData.files.length}个附件</span>`;
+    }
+    preview.innerHTML = html;
+  });
 }
 
 function updateStreak(data) {
+  const now = new Date();
+  const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   let streak = 0;
-  const d = new Date();
-  // 只算连续回溯到最近一次中断
-  while (true) {
-    const ds = d.toISOString().split('T')[0];
-    const day = data[ds];
-    if (!day) break;
-    const vals = Object.values(day);
+
+  Object.entries(data).forEach(([date, day]) => {
+    if (date < monthStart) return;
     const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
-    if (core.every(v => v)) streak++;
-    else break;
-    d.setDate(d.getDate() - 1);
-  }
+    if (core.some(v => v && v.done)) {
+      streak++;
+    }
+  });
+
   document.getElementById('streak-num').textContent = streak;
   renderWeekDots(data);
 }
@@ -104,47 +268,62 @@ function updateStreak(data) {
 function renderWeekDots(data) {
   const dots = document.getElementById('week-dots');
   let html = '';
+  const todayStr = today();
+
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const ds = d.toISOString().split('T')[0];
     const day = data[ds];
+
     let cls = 'miss';
     if (day) {
       const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
-      cls = core.every(v => v) ? 'done' : 'miss';
+      cls = core.every(v => v && v.done) ? 'done' : 'miss';
     }
+    if (ds === todayStr) {
+      cls += ' today';
+    }
+
     html += `<div class="day-dot ${cls}" title="${ds}"></div>`;
   }
   dots.innerHTML = html;
 }
 
-function updateProgress(checks) {
-  const vals = Object.values(checks);
-  const done = vals.filter(v => v).length;
-  const total = vals.length;
-  const pct = total > 0 ? Math.round(done/total*100) : 0;
-  document.getElementById('progress-bar').style.width = pct+'%';
-  document.getElementById('progress-text').textContent = done+'/'+total+' 已完成（'+pct+'%）';
+function updateProgress() {
+  const tasks = document.querySelectorAll('.task');
+  const done = Array.from(tasks).filter(t => t.querySelector('input').checked).length;
+  const total = tasks.length;
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done}/${total} 已完成（${pct}%）`;
 }
 
-(function init() {
-  const data = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
-  const todayChecks = data[today()] || {};
+async function showHistory() {
+  const data = await DataStore.get(DATA_KEY);
+  const dates = Object.keys(data).sort().reverse();
 
-  document.querySelectorAll('.task').forEach(el => {
-    const cb = el.querySelector('input[type="checkbox"]');
-    if (todayChecks[el.dataset.id]) { cb.checked = true; el.classList.add('completed'); }
+  if (dates.length === 0) {
+    alert('暂无历史记录');
+    return;
+  }
+
+  let html = '历史打卡记录：\n\n';
+  dates.slice(0, 7).forEach(date => {
+    const day = data[date];
+    const core = [day['core-lc'], day['core-ml'], day['core-sqlcpp']];
+    const coreDone = core.filter(v => v && v.done).length;
+    html += `${date}: 核心 ${coreDone}/3\n`;
   });
 
-  const checks = {};
-  document.querySelectorAll('.task').forEach(el => {
-    checks[el.dataset.id] = el.querySelector('input[type="checkbox"]').checked;
-  });
+  alert(html);
+}
 
-  updateStreak(data);
-  updateProgress(checks);
-})();
+// 初始化
+document.addEventListener('DOMContentLoaded', () => {
+  loadDay();
+});
 </script>
 </body>
 </html>
